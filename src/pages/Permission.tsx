@@ -10,23 +10,23 @@ const Permission = () => {
 
       <div className='flex justify-between'>
         <div className='flex gap-2'>
-          <Dropdown label="Dropdown button" dismissOnClick={false}>
+          <Dropdown label="" dismissOnClick={false} renderTrigger={() => <span className="border bg-[#08ABCA] text-white p-4 rounded-2xl w-50">All Roles</span>}>
             <DropdownItem>Dashboard</DropdownItem>
             <DropdownItem>Settings</DropdownItem>
             <DropdownItem>Earnings</DropdownItem>
             <DropdownItem>Sign out</DropdownItem>
           </Dropdown>
 
-          <Dropdown label="Dropdown button" dismissOnClick={false}>
-              <DropdownItem>Dashboard</DropdownItem>
-              <DropdownItem>Settings</DropdownItem>
-              <DropdownItem>Earnings</DropdownItem>
-              <DropdownItem>Sign out</DropdownItem>
-            </Dropdown>
+          <Dropdown label="" dismissOnClick={false} renderTrigger={() => <span className="border bg-[#08ABCA] text-white p-4 rounded-2xl w-50">All Divisions</span>}>
+            <DropdownItem>Dashboard</DropdownItem>
+            <DropdownItem>Settings</DropdownItem>
+            <DropdownItem>Earnings</DropdownItem>
+            <DropdownItem>Sign out</DropdownItem>
+          </Dropdown>
         </div>
 
         <div className='flex gap-[10px]'>
-          <input type="search" className='w-[451px] h-[54px] bg-white rounded-[10px]' placeholder='Search'/>
+          <input type="search" className='w-[451px] h-[54px] px-3 bg-white rounded-[10px]' placeholder='Search'/>
           <button className='bg-[#08ABCA] text-white p-2.5 w-[173px] h-[54px] rounded-[10px]'>
             New Permissions
           </button>
