@@ -33,15 +33,16 @@ const Sidebar: React.FC<SidebarProps> = ({ logo }) => {
     sessionStorage.setItem('side', name);
   };
 
-  // useEffect(() => {
-  //   setData(
-  //     sidebarList.filter((item) =>
-  //       item.permission?.some(
-  //         (permission) => sessionStorage.getItem(permission) === 'true'
-  //       )
-  //     )
-  //   );
-  // }, []);
+  useEffect(() => {
+    // setData(
+    //   sidebarList.filter((item) =>
+    //     item.permission?.some(
+    //       (permission) => sessionStorage.getItem(permission) === 'true'
+    //     )
+    //   )
+    // );
+    setData(sidebarList)
+  }, []);
 
   return (
     <div>
