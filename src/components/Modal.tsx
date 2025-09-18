@@ -10,15 +10,15 @@ export const Modal = () => {
     setMake(!make);
   };
   const [isCheckedAll, setIsCheckedAll] = useState(false);
-  const [isSubCheckedAll, setIsSubCheckedAll] = useState(false);
+  // const [isSubCheckedAll, setIsSubCheckedAll] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
 
   const checkAllHandler = () => {
     setIsCheckedAll(!isCheckedAll);
   };
-  const checkAllSubHandler = () => {
-    setIsSubCheckedAll(!isSubCheckedAll);
-  };
+  // const checkAllSubHandler = () => {
+  //   setIsSubCheckedAll(!isSubCheckedAll);
+  // };
   const checkHandler = () => {
     setIsChecked(!isChecked);
   };
