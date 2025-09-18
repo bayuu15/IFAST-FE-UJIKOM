@@ -1,7 +1,6 @@
 import { Modal } from '@/components/Modal';
-import { CloseIcon, FilterIcon } from '@/components/ui/Icon';
+import { FilterIcon } from '@/components/ui/Icon';
 import { SearchIcon } from 'lucide-react';
-import { useState } from 'react';
 
 const Permission = () => {
   return (

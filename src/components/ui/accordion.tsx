@@ -6,11 +6,7 @@ interface AccordionProps {
   onChange1: React.ChangeEventHandler<HTMLInputElement>;
 }
 
-export const Accordion: React.FC<AccordionProps> = ({
-  children,
-  checked,
-  onChange1,
-}) => {
+export const Accordion: React.FC<AccordionProps> = ({ checked, onChange1 }) => {
   return (
     <div className="flex bg-base-100 border border-base-300 collapse">
       <div className="collapse mb-1  collapse-arrow">

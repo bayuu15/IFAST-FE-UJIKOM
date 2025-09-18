@@ -16,11 +16,11 @@ export const Modal = () => {
   const checkAllHandler = () => {
     setIsCheckedAll(!isCheckedAll);
   };
-  const checkHandler = () => {
-    setIsChecked(!isChecked);
-  };
   const checkAllSubHandler = () => {
     setIsSubCheckedAll(!isSubCheckedAll);
+  };
+  const checkHandler = () => {
+    setIsChecked(!isChecked);
   };
 
   return (
@@ -70,10 +70,7 @@ export const Modal = () => {
                 </label>
               </div>
 
-              <Accordion
-                checked={isCheckedAll == true ? false : true}
-                onChange1={checkHandler}
-              >
+              <Accordion checked={isCheckedAll} onChange1={checkHandler}>
                 abc
               </Accordion>
 
