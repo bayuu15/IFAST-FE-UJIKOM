@@ -70,7 +70,7 @@ export const Modal = () => {
               </div>
 
               <Accordion
-                checked={isCheckedAll}
+                checked={isCheckedAll || isSubCheckedAll || isChecked}
                 onChange={checkAllSubHandler}
                 onChange1={checkHandler}
               >
