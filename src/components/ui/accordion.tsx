@@ -3,17 +3,26 @@ import { ReactNode } from 'react';
 interface AccordionProps {
   children: ReactNode;
   checked: boolean;
+  onChange: React.ChangeEventHandler<HTMLInputElement>;
   onChange1: React.ChangeEventHandler<HTMLInputElement>;
 }
 
-export const Accordion: React.FC<AccordionProps> = ({ checked, onChange1 }) => {
+export const Accordion: React.FC<AccordionProps> = ({
+  checked,
+  onChange,
+  onChange1,
+}) => {
   return (
     <div className="flex bg-base-100 border border-base-300 collapse">
       <div className="collapse mb-1  collapse-arrow">
         <input type="checkbox" name="my-accordion-1" className="w-fit" />
         <div className="collapse-title font-semibold text-[#0F5B72] flex gap-3">
           <p>Dashboard Page</p>
-          <input type="checkbox" className="toggle toggle-accent z-2" />
+          <input
+            type="checkbox"
+            className="toggle toggle-accent z-2"
+            onChange={onChange}
+          />
         </div>
 
         <div className="collapse-content text-sm">

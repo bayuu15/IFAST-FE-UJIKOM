@@ -10,15 +10,15 @@ export const Modal = () => {
     setMake(!make);
   };
   const [isCheckedAll, setIsCheckedAll] = useState(false);
-  // const [isSubCheckedAll, setIsSubCheckedAll] = useState(false);
+  const [isSubCheckedAll, setIsSubCheckedAll] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
 
   const checkAllHandler = () => {
     setIsCheckedAll(!isCheckedAll);
   };
-  // const checkAllSubHandler = () => {
-  //   setIsSubCheckedAll(!isSubCheckedAll);
-  // };
+  const checkAllSubHandler = () => {
+    setIsSubCheckedAll(!isSubCheckedAll);
+  };
   const checkHandler = () => {
     setIsChecked(!isChecked);
   };
@@ -62,7 +62,6 @@ export const Modal = () => {
                 <label className="flex justify-between gap-2.5">
                   <input
                     type="checkbox"
-                    defaultChecked
                     className="toggle toggle-info"
                     onChange={checkAllHandler}
                   />
@@ -70,7 +69,11 @@ export const Modal = () => {
                 </label>
               </div>
 
-              <Accordion checked={isCheckedAll} onChange1={checkHandler}>
+              <Accordion
+                checked={isCheckedAll}
+                onChange={checkAllSubHandler}
+                onChange1={checkHandler}
+              >
                 abc
               </Accordion>
 
