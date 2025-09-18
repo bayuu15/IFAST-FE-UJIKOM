@@ -1,72 +1,118 @@
-import { Dropdown, DropdownItem } from "flowbite-react";
+import { Modal } from '@/components/Modal';
+import { CloseIcon, FilterIcon } from '@/components/ui/Icon';
+import { SearchIcon } from 'lucide-react';
+import { useState } from 'react';
 
 const Permission = () => {
   return (
-    <div className=' flex flex-col justify-around px-3 gap-2.5'>
+    <div className=" flex flex-col justify-around px-3 gap-2.5">
       <div>
-        <h1 className='text-2xl font-bold text-cyan-950'>Permissions</h1>
-        <p className='text-black font-normal '>View and manage your Permissions</p>
+        <h1 className="text-2xl font-bold text-cyan-950">Permissions</h1>
+        <p className="text-black font-normal ">
+          View and manage your Permissions
+        </p>
       </div>
 
-      <div className='flex justify-between'>
-        <div className='flex gap-2'>
-          <Dropdown label="" dismissOnClick={false} renderTrigger={() => <span className="border bg-[#08ABCA] text-white p-4 rounded-2xl w-50">All Roles</span>}>
-            <DropdownItem>Dashboard</DropdownItem>
-            <DropdownItem>Settings</DropdownItem>
-            <DropdownItem>Earnings</DropdownItem>
-            <DropdownItem>Sign out</DropdownItem>
-          </Dropdown>
-
-          <Dropdown label="" dismissOnClick={false} renderTrigger={() => <span className="border bg-[#08ABCA] text-white p-4 rounded-2xl w-50">All Divisions</span>}>
-            <DropdownItem>Dashboard</DropdownItem>
-            <DropdownItem>Settings</DropdownItem>
-            <DropdownItem>Earnings</DropdownItem>
-            <DropdownItem>Sign out</DropdownItem>
-          </Dropdown>
+      <div className="flex justify-between">
+        <div className="flex gap-2">
+          <details className="dropdown w-113 h-14">
+            <summary className="btn m-1 bg-[#08ABCA] text-white p-6 rounded-lg">
+              <FilterIcon />
+              <p>All Roles</p>
+            </summary>
+            <ul className="menu dropdown-content bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
+              <li>
+                <a>Item 1</a>
+              </li>
+              <li>
+                <a>Item 2</a>
+              </li>
+            </ul>
+          </details>
         </div>
 
-        <div className='flex gap-[10px]'>
-          <input type="search" className='w-[451px] h-[54px] px-3 bg-white rounded-[10px]' placeholder='Search'/>
-          <button className='bg-[#08ABCA] text-white p-2.5 w-[173px] h-[54px] rounded-[10px]'>
-            New Permissions
-          </button>
+        <div className="flex gap-[10px]">
+          <label className="input w-113 h-14">
+            <SearchIcon />
+            <input type="search" required placeholder="Search" />
+          </label>
+          <Modal />
         </div>
-
       </div>
 
-      <div className='bg-white shadow-lg rounded-[20px]'>
-        <table className='w-full text-center'>
-          <thead className='h-[52px]'>
-            <th>ID</th>
+      <div className="bg-white shadow-lg rounded-[20px]">
+        <table className="w-full text-center">
+          <thead className="h-[52px]">
+            <th>No</th>
             <th>Roles</th>
-            <th>Divisions</th>
             <th>Permissions</th>
             <th>Actions</th>
           </thead>
-          <tbody className='h-[123px] w-full'>
-            <th>01256</th>
+          <tbody className="h-[123px] w-full">
+            <th>1</th>
             <td>FE DEV</td>
-            <td>Developers</td>
-            <td>Permissions</td>
             <td>
-              <button className='w-6 h-6 border-1 '>
-              
+              <a className="bg-blue-200 p-1 rounded mx-1">Permission 1</a>
+              <a className="bg-blue-200 p-1 rounded mx-1">Permission 2</a>
+              <a className="bg-blue-200 p-1 rounded mx-1">Permission 3</a>
+            </td>
+            <td>
+              <button className="btn btn-square rounded bg-transparent mx-1">
+                <svg
+                  width="24"
+                  height="25"
+                  viewBox="0 0 24 25"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M7 21.5C6.45 21.5 5.97917 21.3042 5.5875 20.9125C5.19583 20.5208 5 20.05 5 19.5V6.5H4V4.5H9V3.5H15V4.5H20V6.5H19V19.5C19 20.05 18.8042 20.5208 18.4125 20.9125C18.0208 21.3042 17.55 21.5 17 21.5H7ZM9 17.5H11V8.5H9V17.5ZM13 17.5H15V8.5H13V17.5Z"
+                    fill="#D22424"
+                  />
+                </svg>
               </button>
 
-              <button className='w-6 h-6 border-1'>
-              
+              <button className="btn btn-square rounded bg-transparent mx-1">
+                <svg
+                  width="20"
+                  height="21"
+                  viewBox="0 0 20 21"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M5 8.5H8M8 8.5H11M8 8.5V5.5M8 8.5V11.5M13 13.5L19 19.5M8 15.5C4.13401 15.5 1 12.366 1 8.5C1 4.63401 4.13401 1.5 8 1.5C11.866 1.5 15 4.63401 15 8.5C15 12.366 11.866 15.5 8 15.5Z"
+                    stroke="#0F718F"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
               </button>
 
-              <button className='w-6 h-6 border-1'>
-              
+              <button className="btn btn-square rounded bg-transparent mx-1">
+                <svg
+                  width="18"
+                  height="19"
+                  viewBox="0 0 18 19"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M1 13.5001V17.5001L5 17.5001L15.8686 6.63146L15.8695 6.63061C16.265 6.23516 16.4628 6.03736 16.5369 5.8092C16.6021 5.60835 16.6022 5.39201 16.5369 5.19117C16.4627 4.96284 16.2646 4.76474 15.8686 4.36872L14.1288 2.62892C13.7345 2.2346 13.5369 2.03704 13.3091 1.96301C13.1082 1.89775 12.8919 1.89775 12.691 1.96301C12.463 2.03709 12.2652 2.23488 11.8704 2.62976L11.8686 2.63146L1 13.5001Z"
+                    stroke="#0F718F"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
               </button>
             </td>
           </tbody>
         </table>
       </div>
-
     </div>
-  )
-}
+  );
+};
 
-export default Permission
+export default Permission;

@@ -3,7 +3,6 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import { VitePWA } from 'vite-plugin-pwa';
-import flowbiteReact from "flowbite-react/plugin/vite";
 
 
 export default defineConfig({
@@ -29,7 +28,7 @@ export default defineConfig({
         },
       ],
     },
-  }), flowbiteReact()],
+  }), ],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
