@@ -4,12 +4,10 @@ import { SearchIcon } from 'lucide-react';
 
 const Permission = () => {
   return (
-    <div className=" flex flex-col justify-around px-3 gap-2.5">
+    <div className=" flex flex-col justify-around p-3 gap-2.5">
       <div>
-        <h1 className="text-2xl font-bold text-cyan-950">Permissions</h1>
-        <p className="text-black font-normal ">
-          View and manage your Permissions
-        </p>
+        <h1 className="text-2xl font-bold text-cyan-900">Permissions</h1>
+        <p className="text-sm font-normal">View and manage your Permissions</p>
       </div>
 
       <div className="flex justify-between">
@@ -39,7 +37,7 @@ const Permission = () => {
         </div>
       </div>
 
-      <div className="bg-white shadow-lg rounded-[20px]">
+      <div className="bg-white shadow-lg rounded-xl">
         <table className="w-full text-center">
           <thead className="h-[52px]">
             <th>No</th>
