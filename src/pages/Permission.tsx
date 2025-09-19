@@ -1,4 +1,4 @@
-import { Modal } from '@/components/Modal';
+import { NewPermission } from '@/components/CreatePermission';
 import { FilterIcon } from '@/components/ui/Icon';
 import { SearchIcon } from 'lucide-react';
 
@@ -35,7 +35,7 @@ const Permission = () => {
             <SearchIcon />
             <input type="search" required placeholder="Search" />
           </label>
-          <Modal />
+          <NewPermission />
         </div>
       </div>
 

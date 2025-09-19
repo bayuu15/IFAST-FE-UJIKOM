@@ -3,24 +3,11 @@ import { CloseIcon } from './ui/Icon';
 import { useState } from 'react';
 import { Accordion } from './ui/accordion';
 
-export const Modal = () => {
+export const NewPermission = () => {
   const [make, setMake] = useState(false);
 
   const useButton = () => {
     setMake(!make);
-  };
-  const [isCheckedAll, setIsCheckedAll] = useState(false);
-  const [isSubCheckedAll, setIsSubCheckedAll] = useState(false);
-  const [isChecked, setIsChecked] = useState(false);
-
-  const checkAllHandler = () => {
-    setIsCheckedAll(!isCheckedAll);
-  };
-  const checkAllSubHandler = () => {
-    setIsSubCheckedAll(!isSubCheckedAll);
-  };
-  const checkHandler = () => {
-    setIsChecked(!isChecked);
   };
 
   return (
@@ -60,22 +47,14 @@ export const Modal = () => {
                 </div>
 
                 <label className="flex justify-between gap-2.5">
-                  <input
-                    type="checkbox"
-                    className="toggle toggle-info"
-                    onChange={checkAllHandler}
-                  />
-                  Check All Main
+                  <input type="checkbox" className="toggle toggle-accent" />
+                  Check All
                 </label>
               </div>
 
-              <Accordion
-                checked={isCheckedAll || isSubCheckedAll || isChecked}
-                onChange={checkAllSubHandler}
-                onChange1={checkHandler}
-              >
-                abc
-              </Accordion>
+              <Accordion />
+              <Accordion />
+              <Accordion />
 
               <div>
                 <div className="flex justify-end">
