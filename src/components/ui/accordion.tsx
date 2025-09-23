@@ -26,7 +26,11 @@ export const AccordionHeader: React.FC<AccordionProps> = ({ children }) => {
 };
 
 export const AccordionBody: React.FC<AccordionProps> = ({ children }) => {
-  return <div className="collapse-content text-sm">{children}</div>;
+  return (
+    <div className="collapse-content text-sm flex flex-wrap items-center">
+      {children}
+    </div>
+  );
 };
 
 // import { Checklist } from './checklist';

@@ -12,7 +12,7 @@ export const Checklist: React.FC<checklistProps> = ({
   onClick,
 }) => {
   return (
-    <label className="flex items-center gap-1 w-fit">
+    <label className="flex items-center w-fit mx-2">
       <input
         type="checkbox"
         className="peer checkbox checkbox-accent"
@@ -21,7 +21,7 @@ export const Checklist: React.FC<checklistProps> = ({
         onChange={onChange}
         onClick={onClick}
       />
-      <p className="py-1 px-3 rounded-lg peer-checked:bg-cyan-100 peer-checked:font-semibold select-none">
+      <p className="mx-2 rounded-lg peer-checked:bg-cyan-100 peer-checked:font-semibold select-none">
         {placeholder}
       </p>
     </label>
