@@ -53,7 +53,7 @@ const Sidebar: React.FC<SidebarProps> = ({ logo }) => {
             aria-label="close sidebar"
             className="drawer-overlay"
           />
-          <ul className="menu p-4 w-60 bg-neutral min-h-screen shadow top-0 sticky">
+          <ul className="menu p-4 w-60 bg-base-white min-h-screen shadow top-0 sticky border-r-1 border-gray-200">
             <div className="w-full flex justify-between mb-10 items-center pb-6">
               <div className="flex justify-start items-start gap-1 w-full">
                 <img src={logo} alt="logo curaweda" className="w-40" />

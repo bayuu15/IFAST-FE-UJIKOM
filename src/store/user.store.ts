@@ -1,6 +1,13 @@
 import { create } from 'zustand';
 import getErrorMessage from '@/restApi/helper.api';
-import { addHirarkyIntoUsers, addRoleIntoUsers, createUsers, getAllUsers, getDataUser, removeRoleUsers } from '@/restApi/user.api';
+import {
+  addHirarkyIntoUsers,
+  addRoleIntoUsers,
+  createUsers,
+  getAllUsers,
+  getDataUser,
+  removeRoleUsers,
+} from '@/restApi/user.api';
 import {
   HirarkyReq,
   ListUsersData,
@@ -41,7 +48,7 @@ const userStore = create<AuthState>((set) => ({
         user: data,
         isLoading: false,
       });
-    } catch (error: any) {
+    } catch (error) {
       set({
         error: getErrorMessage(error, 'failed. Please try again.'),
         isLoading: false,
@@ -58,7 +65,7 @@ const userStore = create<AuthState>((set) => ({
         userList: data,
         isLoading: false,
       });
-    } catch (error: any) {
+    } catch (error) {
       set({
         error: getErrorMessage(error, 'failed. Please try again.'),
         isLoading: false,
@@ -74,19 +81,18 @@ const userStore = create<AuthState>((set) => ({
         isLoading: false,
       });
       Swal.fire({
-        position: "center",
-        icon: "success",
-        title: "saved",
-        text: "Your work has been saved",
+        position: 'center',
+        icon: 'success',
+        title: 'saved',
+        text: 'Your work has been saved',
         showConfirmButton: false,
-        timer: 1500
+        timer: 1500,
       });
-    } catch (error: any) {
+    } catch (error) {
       Swal.fire({
-        icon: "error",
-        title: "Oops...",
+        icon: 'error',
+        title: 'Oops...',
         text: getErrorMessage(error, 'failed. Please try again.'),
-       
       });
       set({
         error: getErrorMessage(error, 'failed. Please try again.'),
@@ -95,7 +101,7 @@ const userStore = create<AuthState>((set) => ({
     }
   },
 
-  addRoleUser: async (id:string, data: RoleReq) => {
+  addRoleUser: async (id: string, data: RoleReq) => {
     set({ isLoading: true, error: null });
     try {
       await addRoleIntoUsers(id, data);
@@ -103,19 +109,18 @@ const userStore = create<AuthState>((set) => ({
         isLoading: false,
       });
       Swal.fire({
-        position: "center",
-        icon: "success",
-        title: "saved",
-        text: "Your work has been saved",
+        position: 'center',
+        icon: 'success',
+        title: 'saved',
+        text: 'Your work has been saved',
         showConfirmButton: false,
-        timer: 1500
+        timer: 1500,
       });
-    } catch (error: any) {
+    } catch (error) {
       Swal.fire({
-        icon: "error",
-        title: "Oops...",
+        icon: 'error',
+        title: 'Oops...',
         text: getErrorMessage(error, 'failed. Please try again.'),
-       
       });
       set({
         error: getErrorMessage(error, 'failed. Please try again.'),
@@ -123,7 +128,7 @@ const userStore = create<AuthState>((set) => ({
       });
     }
   },
-  addHirarkyUser: async (id:string, data: HirarkyReq) => {
+  addHirarkyUser: async (id: string, data: HirarkyReq) => {
     set({ isLoading: true, error: null });
     try {
       await addHirarkyIntoUsers(id, data);
@@ -131,19 +136,18 @@ const userStore = create<AuthState>((set) => ({
         isLoading: false,
       });
       Swal.fire({
-        position: "center",
-        icon: "success",
-        title: "saved",
-        text: "Your work has been saved",
+        position: 'center',
+        icon: 'success',
+        title: 'saved',
+        text: 'Your work has been saved',
         showConfirmButton: false,
-        timer: 1500
+        timer: 1500,
       });
-    } catch (error: any) {
+    } catch (error) {
       Swal.fire({
-        icon: "error",
-        title: "Oops...",
+        icon: 'error',
+        title: 'Oops...',
         text: getErrorMessage(error, 'failed. Please try again.'),
-       
       });
       set({
         error: getErrorMessage(error, 'failed. Please try again.'),
@@ -151,7 +155,7 @@ const userStore = create<AuthState>((set) => ({
       });
     }
   },
-  removeRoleUser: async (id:string, data: RoleReq) => {
+  removeRoleUser: async (id: string, data: RoleReq) => {
     set({ isLoading: true, error: null });
     try {
       await removeRoleUsers(id, data);
@@ -159,19 +163,18 @@ const userStore = create<AuthState>((set) => ({
         isLoading: false,
       });
       Swal.fire({
-        position: "center",
-        icon: "success",
-        title: "saved",
-        text: "Your work has been saved",
+        position: 'center',
+        icon: 'success',
+        title: 'saved',
+        text: 'Your work has been saved',
         showConfirmButton: false,
-        timer: 1500
+        timer: 1500,
       });
-    } catch (error: any) {
+    } catch (error) {
       Swal.fire({
-        icon: "error",
-        title: "Oops...",
+        icon: 'error',
+        title: 'Oops...',
         text: getErrorMessage(error, 'failed. Please try again.'),
-       
       });
       set({
         error: getErrorMessage(error, 'failed. Please try again.'),

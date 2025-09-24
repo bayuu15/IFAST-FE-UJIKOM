@@ -10,16 +10,17 @@ interface NavbarProps {
 
 const Navbar: FC<NavbarProps> = ({ toggleTheme, theme }) => {
   return (
-    <div className="navbar bg-neutral shadow-sm px-5">
+    <div className="navbar bg-base-white  px-5">
       <div className="navbar-start">
-        <label htmlFor="my-drawer-2" className="drawer-button lg:hidden text-xl cursor-pointer">
+        <label
+          htmlFor="my-drawer-2"
+          className="drawer-button lg:hidden text-xl cursor-pointer"
+        >
           <CiCircleList />
         </label>
-       
       </div>
 
       <div className="navbar-end gap-4">
- 
         <label className="toggle text-base-content">
           <input
             type="checkbox"
