@@ -19,145 +19,22 @@ import {
   AccordionHeader,
 } from '@/components/ui/accordion';
 import { Checklist } from '@/components/ui/checklist';
+import { DummyPermission } from '@/store/Dummy.store';
 
 // array data
 const Permission = () => {
-  const DummyPermission = [
+  const type = [
     {
-      isCheckedAll: false,
-      type: [
-        { label: 'Admin', value: 'admin' },
-        { label: 'Direktor', value: 'direktor' },
-        { label: 'Manager', value: 'mannager' },
-      ],
-      abc: [
-        {
-          idDashboard: 1,
-          isSubCheckAll: false,
-          content: [
-            {
-              subPageAccess: [
-                {
-                  id: 1,
-                  name: 'Halaman 1',
-                  isClicked: false,
-                },
-                {
-                  id: 2,
-                  name: 'Halaman 2',
-                  isClicked: false,
-                },
-                {
-                  id: 3,
-                  name: 'Halaman 3',
-                  isClicked: false,
-                },
-              ],
-              dataAccess: [
-                {
-                  id: 1,
-                  name: 'Keuangan 1',
-                  isClicked: false,
-                },
-                {
-                  id: 2,
-                  name: 'Keuangan 2',
-                  isClicked: false,
-                },
-                {
-                  id: 3,
-                  name: 'Keuangan 3',
-                  isClicked: false,
-                },
-              ],
-            },
-          ],
-        },
-        {
-          idDashboard: 2,
-          isSubCheckAll: false,
-          content: [
-            {
-              subPageAccess: [
-                {
-                  id: 1,
-                  name: 'Halaman 1',
-                  isClicked: false,
-                },
-                {
-                  id: 2,
-                  name: 'Halaman 2',
-                  isClicked: false,
-                },
-                {
-                  id: 3,
-                  name: 'Halaman 3',
-                  isClicked: false,
-                },
-              ],
-              dataAccess: [
-                {
-                  id: 1,
-                  name: 'Keuangan 1',
-                  isClicked: false,
-                },
-                {
-                  id: 2,
-                  name: 'Keuangan 2',
-                  isClicked: false,
-                },
-                {
-                  id: 3,
-                  name: 'Keuangan 3',
-                  isClicked: false,
-                },
-              ],
-            },
-          ],
-        },
-        {
-          idDashboard: 3,
-          isSubCheckAll: false,
-          content: [
-            {
-              subPageAccess: [
-                {
-                  id: 1,
-                  name: 'Halaman 1',
-                  isClicked: false,
-                },
-                {
-                  id: 2,
-                  name: 'Halaman 2',
-                  isClicked: false,
-                },
-                {
-                  id: 3,
-                  name: 'Halaman 3',
-                  isClicked: false,
-                },
-              ],
-              dataAccess: [
-                {
-                  id: 1,
-                  name: 'Keuangan 1',
-                  isClicked: false,
-                },
-                {
-                  id: 2,
-                  name: 'Keuangan 2',
-                  isClicked: false,
-                },
-                {
-                  id: 3,
-                  name: 'Keuangan 3',
-                  isClicked: false,
-                },
-              ],
-            },
-          ],
-        },
-      ],
+      label: 'Admin',
+      value: 'admin',
+    },
+    {
+      label: 'Direktor',
+      value: 'direktor',
+    },
+    {
+      label: 'manager',
+      value: 'mannager',
     },
   ];
 
@@ -165,17 +42,41 @@ const Permission = () => {
     {
       no: 1,
       roles: 'Admin',
-      permission: ['Data Satu', 'Page 1'],
+      permission: [
+        {
+          list: 'Data Satu',
+        },
+        {
+          list: 'Page Satu',
+        },
+        {
+          list: 'Data Satu',
+        },
+      ],
     },
     {
       no: 2,
       roles: 'Direktor',
-      permission: ['Data Dua', 'Page 2'],
+      permission: [
+        {
+          list: 'Data Dua',
+        },
+        {
+          list: 'Page Dua',
+        },
+      ],
     },
     {
       no: 3,
       roles: 'Manager',
-      permission: ['Data Tiag', 'Page 3'],
+      permission: [
+        {
+          list: 'Data Tuga',
+        },
+        {
+          list: 'Page TIga',
+        },
+      ],
     },
   ];
 
@@ -193,16 +94,14 @@ const Permission = () => {
         </div>
         <div className="flex mt-3 items-center justify-between">
           <div>
-            {DummyPermission.map((a) => (
-              <div className="select rounded-md bg-[#08ABCA] w-50 h-13.5 flex px-3">
-                <LuFilter className="h-13.5 mr-1 text-white text-2xl" />
-                <Select
-                  data={a.type}
-                  placeholder="All Roles"
-                  className="p-5 text-white"
-                />
-              </div>
-            ))}
+            <div className="select rounded-md bg-[#08ABCA] w-50 h-13.5 flex px-3">
+              <LuFilter className="h-13.5 mr-1 text-white text-2xl" />
+              <Select
+                data={type}
+                placeholder="All Roles"
+                className="p-5 text-white"
+              />
+            </div>
           </div>
           <div className="flex gap-5">
             <div className="input w-101 h-13.5">
@@ -229,14 +128,22 @@ const Permission = () => {
               <th className="border-r-2 border-gray-200">No</th>
               <th className="border-r-2 border-gray-200">Roles</th>
               <th className="border-r-2 border-gray-200">Permissions</th>
-              <th className="border-r-2 border-gray-200">Actions</th>
+              <th>Actions</th>
             </TableHeader>
             {tabel.map((table) => (
               <TableBody>
-                <th>{table.no}</th>
+                <th className="w-1 text-center">{table.no}</th>
                 <th>{table.roles}</th>
-                <th>{table.permission}</th>
                 <th>
+                  <div className="flex flex-wrap gap-1">
+                    {table.permission.map((permis) => (
+                      <p className="bg-blue-500 p-1 rounded text-white">
+                        {permis.list}
+                      </p>
+                    ))}
+                  </div>
+                </th>
+                <th className="w-10">
                   <div className="flex w-fit text-xl gap-5">
                     <RiDeleteBin6Fill className="text-[#D22424]" />
                     <FaSearchPlus className="text-[#0F718F]" />
@@ -253,72 +160,64 @@ const Permission = () => {
                   onClick={() => closeModal('new-permission')}
                 />
               </div>
+              <div className="flex items-center justify-between">
+                <div className="select rounded-md bg-[#08ABCA] w-40 h-12 flex px-3">
+                  <LuFilter className="h-13.5 mr-1 text-white text-2xl" />
+                  <Select
+                    data={type}
+                    placeholder="All Roles"
+                    className="p-5 text-white"
+                  />
+                </div>
+                <div className="flex gap-2.5">
+                  <p className="w-20">Check All</p>
+                  <input
+                    type="checkbox"
+                    className="toggle toggle-accent"
+                    // checked={}
+                  />
+                </div>
+              </div>
               <AccordionGroup>
-                {DummyPermission.map((permission) => (
+                {DummyPermission.map((dashboard) => (
                   <>
-                    <div className="flex items-center justify-between mb-5">
-                      <div className="select rounded-md bg-[#08ABCA] w-40 h-13.5 flex px-3">
-                        <LuFilter className="h-13.5 mr-1 text-white text-2xl" />
-                        <Select
-                          data={permission.type}
-                          placeholder="All Roles"
-                          className="p-5 text-white"
-                        />
-                      </div>
-                      <div className="flex gap-2.5">
-                        <p className="w-20">Check All</p>
-                        <input
-                          type="checkbox"
-                          className="toggle toggle-accent"
-                          checked={permission.isCheckedAll}
-                        />
-                      </div>
-                    </div>
-                    {permission.abc.map((dashboard) => (
-                      <Accordion key={dashboard.idDashboard}>
-                        <AccordionHeader>
-                          <p>Dashboard Page</p>
-                          <div className="flex gap-2.5">
-                            <input
-                              type="checkbox"
-                              className="toggle toggle-accent z-1"
-                              checked={dashboard.isSubCheckAll}
-                            />
-                            <p className="font-normal">Check All</p>
-                          </div>
-                        </AccordionHeader>
-                        <AccordionBody>
-                          {dashboard.content.map((type) => (
-                            <div className="flex flex-col gap-5">
-                              <p>Sub-Page Access</p>
-                              <div className="flex">
-                                {type.subPageAccess.map((spa) => (
-                                  <>
-                                    <Checklist
-                                      key={spa.id}
-                                      placeholder={spa.name}
-                                      checked={spa.isClicked}
-                                    />
-                                  </>
-                                ))}
-                              </div>
-                              <p>Data Access</p>
-                              <div className="flex">
-                                {type.dataAccess.map((da) => (
-                                  <>
-                                    <Checklist
-                                      key={da.id}
-                                      placeholder={da.name}
-                                      checked={da.isClicked}
-                                    />
-                                  </>
-                                ))}
-                              </div>
+                    <Accordion>
+                      <AccordionHeader>
+                        <p>Dashboard Page</p>
+                        <div className="flex gap-2.5">
+                          <input
+                            type="checkbox"
+                            className="toggle toggle-accent z-1"
+                            // checked={}
+                          />
+                          <p className="font-normal">Check All</p>
+                        </div>
+                      </AccordionHeader>
+                      <AccordionBody>
+                        {dashboard.content.map((abc) => (
+                          <div className="flex flex-col gap-5">
+                            <p>Sub-Page Access</p>
+                            <div className="flex">
+                              {abc.subPageAccess.map((spa) => (
+                                <Checklist
+                                  placeholder={spa.name}
+                                  // checked={}
+                                />
+                              ))}
                             </div>
-                          ))}
-                        </AccordionBody>
-                      </Accordion>
-                    ))}
+                            <p>Data Access</p>
+                            <div className="flex">
+                              {abc.dataAccess.map((da) => (
+                                <Checklist
+                                  placeholder={da.name}
+                                  // checked={}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </AccordionBody>
+                    </Accordion>
                   </>
                 ))}
               </AccordionGroup>
