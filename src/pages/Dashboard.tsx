@@ -12,26 +12,29 @@ import { IoMdNotificationsOutline } from 'react-icons/io';
 import { MdError } from 'react-icons/md';
 import { useEffect, useState } from 'react';
 import userStore from '@/store/user.store';
-import { getAllSubmission } from '@/restApi/submission.api';
 import { submissionType } from '@/restApi/utils/submission';
 import { RiDraftFill } from 'react-icons/ri';
+import SubmissionsList from './submissions/SubmissionsList';
+import { getAllSubmission } from '@/restApi/submission.api';
 
 const Dashboard = () => {
+  const recentRole = localStorage.getItem('role');
   const screenWidth = window.innerWidth;
   const screenHeight = window.innerHeight;
   const [recentUpdates, setRecentUpdates] = useState<submissionType[]>([]);
-  const [totalSubmission, setTotalSubmission] = useState<number>(0);
+  const [totalSubmission, setTotalSubmission] = useState<number | string>(0);
+  const [totalPendingSubmissions, setTotalPendingSubmissions] =
+    useState<number>(0);
+  const [totalApprovedSubmissions, setTotalApprovedSubmissions] =
+    useState<number>(0);
+  const [totalRejectedSubmissions, setTotalRejectedSubmissions] =
+    useState<number>(0);
 
   const { user } = userStore();
   const {
-    totalApprovedSubmissions,
-    totalPendingSubmissions,
-    totalRejectedSubmissions,
+    submissionList,
     getTotalAmountApprovedSubmissions,
     getTotalAmountTentativeSubmissions,
-    getTotalApprovedSubmissions,
-    getTotalPendingSubmissions,
-    getTotalRejectedSubmissions,
     totalAmountApprovedSubmission,
     totalAmountTentativeSubmission,
     submissionListGroupedByDay,
@@ -39,48 +42,15 @@ const Dashboard = () => {
     getTotalDraftSubmission,
   } = submissionStore();
 
-  const recentActivities = async () => {
-    try {
-      const res = await getAllSubmission('limit=3');
-      const data = res.data.items;
-      setRecentUpdates(data);
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  const getTotalSubmission = async () => {
-    try {
-      const res = await getAllSubmission();
-      const data = res.data.items.filter(
-        (item) => item.status != 'DRAFT'
-      ).length;
-      setTotalSubmission(data);
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  useEffect(() => {
-    getTotalDraftSubmission();
-    getSubmissionGroupedByDay();
-    getAllSubmission();
-    getTotalAmountApprovedSubmissions();
-    getTotalAmountTentativeSubmissions();
-    getTotalApprovedSubmissions();
-    getTotalPendingSubmissions();
-    getTotalRejectedSubmissions();
-    recentActivities();
-    getTotalSubmission();
-  }, [
-    getTotalDraftSubmission,
-    getSubmissionGroupedByDay,
-    getTotalAmountApprovedSubmissions,
-    getTotalAmountTentativeSubmissions,
-    getTotalApprovedSubmissions,
-    getTotalPendingSubmissions,
-    getTotalRejectedSubmissions,
-  ]);
+  useEffect(async () => {
+    const res = await getAllSubmission();
+    const data =
+      recentRole == 'ADMIN'
+        ? res.data.items.filter((item) => item.status != 'DRAFT')
+        : res.data.items.filter((item) => item.userId == user?.id);
+    const finalData = data.length;
+    setTotalSubmission(finalData);
+  }, []);
 
   const totalPengeluaranKeseluruhan = formatRupiah(
     totalAmountTentativeSubmission
@@ -241,7 +211,9 @@ const Dashboard = () => {
         </div>
         <div className="h-fullw-full border-base-200 border p-5 rounded-md">
           <h1>Total Submissions Chart</h1>
-          <AreaChart data={submissionListGroupedByDay} />
+          <div className="h-72">
+            <AreaChart data={submissionListGroupedByDay} />
+          </div>
         </div>
       </div>
     </div>

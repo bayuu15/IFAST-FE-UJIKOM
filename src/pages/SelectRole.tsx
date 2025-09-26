@@ -25,11 +25,11 @@ export default function RoleSelection() {
 
   useEffect(() => {
     dataUser();
-  }, []);
+  }, [dataUser]);
 
   const handleNext = () => {
     localStorage.setItem('role', selectedRole ?? '');
-    navigate(listed.dashboard)
+    navigate(listed.dashboard);
   };
 
   return (
@@ -81,7 +81,6 @@ export default function RoleSelection() {
                           ? 'text-[#00B5D1] translate-x-1'
                           : 'text-gray-400'
                       }`}
-
                     />
                   </button>
                 );

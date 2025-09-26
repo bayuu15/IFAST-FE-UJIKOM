@@ -54,6 +54,8 @@ const AreaChart: React.FC<AreaChartProps> = ({ data, colors, chartStyles }) => {
     <Chart
       options={chartOptions}
       series={series}
+      width="100%"
+      height="100%"
       type="area"
       className={chartStyles}
     />
