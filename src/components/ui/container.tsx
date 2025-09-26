@@ -63,7 +63,7 @@ const Container2: FC<ContainerProps> = ({
   const screenWidth = window.innerWidth;
   const screenHeight = window.innerHeight;
   return (
-    <div className={`stat gap-3 ${className}`}>
+    <div className={`stat gap-3 w-full ${className}`}>
       <div className={`stat-figure ${iconColor} text-4xl`}>{icon}</div>
       <div className={`${titleColor}`}>{title}</div>
       <div className={`${amountColor}`}>{amount}</div>

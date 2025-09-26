@@ -17,102 +17,226 @@ import {
   submissionType,
 } from '@/restApi/utils/submission';
 import { listed } from '@/constant/listed';
-import { group } from 'node:console';
 
 interface AuthState {
   submissionList: submissionList | null;
   submissionData: submissionType | null;
-  submissionTotal: number;
-  submissionListGroupedByMonth: groupedSubmissionType[];
-  submissionApprovedTotal: number;
-  submissionRejectedTotal: number;
-  submissionApprovedCostTotal: number;
-  submissionCostTotal: number;
+  submissionListGroupedByDay: groupedSubmissionType[];
+  totalApprovedSubmissions: number;
+  totalRejectedSubmissions: number;
+  totalPendingSubmissions: number;
+  totalAmountApprovedSubmission: number;
+  totalAmountTentativeSubmission: number;
+  totalDraftSubmission: number;
   isLoading: boolean;
   error: string | null;
   getAllSubmission: (payload?: string) => Promise<void>;
   getOneSubmission: (id: string) => Promise<void>;
+  getSubmissionGroupedByDay: () => Promise<void>;
+  getTotalApprovedSubmissions: () => Promise<void>;
+  getTotalRejectedSubmissions: () => Promise<void>;
+  getTotalPendingSubmissions: () => Promise<void>;
+  getTotalDraftSubmission: () => Promise<void>;
+  getTotalAmountTentativeSubmissions: () => Promise<void>;
+  getTotalAmountApprovedSubmissions: () => Promise<void>;
   updateSubmission: (id: string, data: any) => Promise<void>;
   createSubmission: (data: createSubmission) => Promise<void>;
-  getTotalApprovedSubmissions: (payload?: string) => Promise<void>;
-  getTotalRejectedSubmissions: (payload?: string) => Promise<void>;
 }
 
 const submissionStore = create<AuthState>((set) => ({
   submissionList: null,
+  totalDraftSubmission: 0,
   submissionData: null,
-  submissionListGroupedByMonth: [],
+  submissionListGroupedByDay: [],
   submissionTotal: 0,
-  submissionApprovedTotal: 0,
-  submissionRejectedTotal: 0,
-  submissionApprovedCostTotal: 0,
-  submissionCostTotal: 0,
+  totalAmountApprovedSubmission: 0,
+  totalAmountTentativeSubmission: 0,
+  totalApprovedSubmissions: 0,
+  totalRejectedSubmissions: 0,
+  totalPendingSubmissions: 0,
   isLoading: false,
   error: null,
-
-  getTotalApprovedSubmissions: async () => {
-    set({ isLoading: true, error: null });
-    try {
-      const response: submissionResponse = await getAllSubmission(payload);
-      set({
-        submissionApprovedTotal: response.data.items.filter(
-          (item) => item.status == 'approved'
-        ).length,
-        isLoading: false,
-      });
-    } catch (e) {
-      set({
-        isLoading: false,
-        error: getErrorMessage(e, 'failed. Please try again.'),
-      });
-    }
-  },
-
-  getTotalRejectedSubmissions: async () => {
-    set({ isLoading: true });
-    try {
-      const response: submissionResponse = await getAllSubmission(payload);
-      set({
-        submissionRejectedTotal: response.data.items.filter(
-          (item) => item.status === 'rejected'
-        ).length,
-        isLoading: false,
-      });
-    } catch (e) {
-      set({
-        isLoading: false,
-        error: getErrorMessage(e, 'failed. Please try again.'),
-      });
-    }
-  },
 
   getAllSubmission: async (payload?: string) => {
     set({ isLoading: true, error: null });
     try {
       const response: submissionResponse = await getAllSubmission(payload);
-      const approvedDataTotal = response.data.items
-        .filter((data) => data.status === 'APPROVED')
-        .reduce((sum, data) => sum + data.totalAmount, 0);
-      const allDataTotal = response.data.items
-        .filter((data) => data.status != 'APPROVED')
-        .reduce((sum, data) => sum + data.totalAmount, 0);
-      const itemsWithMonth = response.data.items.map((item) => ({
-        ...item,
-        createdAt: dayjs(item.createdAt).format('MMMM'),
-      }));
-      const itemGroupByMonth = groupBy(itemsWithMonth, 'createdAt');
-      const finalDataWithGroupedMonth = Object.entries(itemGroupByMonth).map(
-        ([month, items]) => ({
-          month,
-          items,
-        })
-      );
       set({
         submissionList: response.data,
-        submissionTotal: response.data.items.length,
-        submissionApprovedCostTotal: approvedDataTotal,
-        submissionCostTotal: allDataTotal,
-        submissionListGroupedByMonth: finalDataWithGroupedMonth,
+        isLoading: false,
+      });
+    } catch (error) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Oops...',
+        text: getErrorMessage(error, 'failed. Please try again.'),
+      });
+      set({
+        error: getErrorMessage(error, 'failed. Please try again.'),
+        isLoading: false,
+      });
+    }
+  },
+  getSubmissionGroupedByDay: async (payload?: string) => {
+    set({ isLoading: true, error: null });
+    try {
+      const response: submissionResponse = await getAllSubmission(payload);
+      const data = response.data;
+      const newData = data.items.map((item) => ({
+        ...item,
+        createdAt: dayjs(item.createdAt).format('DD-MMMM-YYYY'),
+      }));
+      const groupedByDay = groupBy(newData, (item) => item.createdAt);
+      const finalData = Object.entries(groupedByDay).map(([day, items]) => ({
+        day,
+        items: items,
+      }));
+      set({
+        submissionListGroupedByDay: finalData,
+        isLoading: false,
+      });
+    } catch (error) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Oops...',
+        text: getErrorMessage(error, 'failed. Please try again.'),
+      });
+      set({
+        error: getErrorMessage(error, 'failed. Please try again.'),
+        isLoading: false,
+      });
+    }
+  },
+  getTotalApprovedSubmissions: async () => {
+    set({ isLoading: true, error: null });
+    try {
+      const res = await getAllSubmission();
+      const totalApproved = res.data.items.filter(
+        (item) => item.status === 'APPROVED by ALL'
+      ).length;
+      set({
+        totalApprovedSubmissions: totalApproved,
+        isLoading: false,
+      });
+    } catch (error) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Oops...',
+        text: getErrorMessage(error, 'failed. Please try again.'),
+      });
+      set({
+        error: getErrorMessage(error, 'failed. Please try again.'),
+        isLoading: false,
+      });
+    }
+  },
+  getTotalRejectedSubmissions: async () => {
+    set({ isLoading: true, error: null });
+    try {
+      const res = await getAllSubmission();
+      const totalRejected = res.data.items.filter((item) =>
+        item.status.match(/REJECTED/i)
+      ).length;
+      set({
+        totalRejectedSubmissions: totalRejected,
+        isLoading: false,
+      });
+    } catch (error: any) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Oops...',
+        text: getErrorMessage(error, 'failed. Please try again.'),
+      });
+      set({
+        error: getErrorMessage(error, 'failed. Please try again.'),
+        isLoading: false,
+      });
+    }
+  },
+  getTotalPendingSubmissions: async () => {
+    set({ isLoading: true, error: null });
+    try {
+      const res = await getAllSubmission();
+      const totalPending = res.data.items.filter(
+        (item) => item.status === 'PENDING'
+      ).length;
+      set({
+        totalPendingSubmissions: totalPending,
+        isLoading: false,
+      });
+    } catch (error) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Oops...',
+        text: getErrorMessage(error, 'failed. Please try again.'),
+      });
+      set({
+        error: getErrorMessage(error, 'failed. Please try again.'),
+        isLoading: false,
+      });
+    }
+  },
+  getTotalDraftSubmission: async () => {
+    set({ isLoading: true, error: null });
+    try {
+      const res = await getAllSubmission();
+      const totalDraft = res.data.items.filter(
+        (item) => item.status === 'DRAFT'
+      );
+      const totalDraftedSubmission = totalDraft.length;
+      set({
+        totalDraftSubmission: totalDraftedSubmission,
+        isLoading: false,
+      });
+    } catch (error) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Oops...',
+        text: getErrorMessage(error, 'failed. Please try again.'),
+      });
+      set({
+        error: getErrorMessage(error, 'failed. Please try again.'),
+        isLoading: false,
+      });
+    }
+  },
+  getTotalAmountApprovedSubmissions: async () => {
+    set({ isLoading: true, error: null });
+    try {
+      const res = await getAllSubmission();
+      const totalApproved = res.data.items.filter(
+        (item) => item.status === 'APPROVED by ALL'
+      );
+      const totalAmountApprovedSubmission = totalApproved.reduce(
+        (acc, item) => acc + item.totalAmount,
+        0
+      );
+      set({
+        totalAmountApprovedSubmission: totalAmountApprovedSubmission,
+        isLoading: false,
+      });
+    } catch (error) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Oops...',
+        text: getErrorMessage(error, 'failed. Please try again.'),
+      });
+      set({
+        error: getErrorMessage(error, 'failed. Please try again.'),
+        isLoading: false,
+      });
+    }
+  },
+  getTotalAmountTentativeSubmissions: async () => {
+    set({ isLoading: true, error: null });
+    try {
+      const res = await getAllSubmission();
+      const totalAmountTentativeSubmission = res.data.items.reduce(
+        (acc, item) => acc + item.totalAmount,
+        0
+      );
+      set({
+        totalAmountTentativeSubmission: totalAmountTentativeSubmission,
         isLoading: false,
       });
     } catch (error) {

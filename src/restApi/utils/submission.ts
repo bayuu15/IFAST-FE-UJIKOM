@@ -17,7 +17,7 @@ export interface submissionType {
   submissionDetail: detailSubmission[];
 }
 export interface groupedSubmissionType {
-  month: string;
+  day: string;
   items: submissionType[];
 }
 

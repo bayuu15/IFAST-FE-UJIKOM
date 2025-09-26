@@ -10,31 +10,89 @@ import { FaCheckCircle } from 'react-icons/fa';
 import { FaCoins, FaFileArrowUp, FaSpinner } from 'react-icons/fa6';
 import { IoMdNotificationsOutline } from 'react-icons/io';
 import { MdError } from 'react-icons/md';
+import { useEffect, useState } from 'react';
 import userStore from '@/store/user.store';
+import { getAllSubmission } from '@/restApi/submission.api';
+import { submissionType } from '@/restApi/utils/submission';
+import { RiDraftFill } from 'react-icons/ri';
 
 const Dashboard = () => {
   const screenWidth = window.innerWidth;
   const screenHeight = window.innerHeight;
+  const [recentUpdates, setRecentUpdates] = useState<submissionType[]>([]);
+  const [totalSubmission, setTotalSubmission] = useState<number>(0);
+
   const { user } = userStore();
   const {
-    submissionTotal,
-    submissionApprovedTotal,
-    submissionRejectedTotal,
-    submissionApprovedCostTotal,
-    submissionCostTotal,
-    submissionListGroupedByMonth,
-    submissionList,
+    totalApprovedSubmissions,
+    totalPendingSubmissions,
+    totalRejectedSubmissions,
+    getTotalAmountApprovedSubmissions,
+    getTotalAmountTentativeSubmissions,
+    getTotalApprovedSubmissions,
+    getTotalPendingSubmissions,
+    getTotalRejectedSubmissions,
+    totalAmountApprovedSubmission,
+    totalAmountTentativeSubmission,
+    submissionListGroupedByDay,
+    getSubmissionGroupedByDay,
+    getTotalDraftSubmission,
   } = submissionStore();
-  const totalPengeluaranKeseluruhan = formatRupiah(submissionCostTotal);
-  const totalPengeluaranApproved = formatRupiah(submissionApprovedCostTotal);
+
+  const recentActivities = async () => {
+    try {
+      const res = await getAllSubmission('limit=3');
+      const data = res.data.items;
+      setRecentUpdates(data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const getTotalSubmission = async () => {
+    try {
+      const res = await getAllSubmission();
+      const data = res.data.items.filter(
+        (item) => item.status != 'DRAFT'
+      ).length;
+      setTotalSubmission(data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    getTotalDraftSubmission();
+    getSubmissionGroupedByDay();
+    getAllSubmission();
+    getTotalAmountApprovedSubmissions();
+    getTotalAmountTentativeSubmissions();
+    getTotalApprovedSubmissions();
+    getTotalPendingSubmissions();
+    getTotalRejectedSubmissions();
+    recentActivities();
+    getTotalSubmission();
+  }, [
+    getTotalDraftSubmission,
+    getSubmissionGroupedByDay,
+    getTotalAmountApprovedSubmissions,
+    getTotalAmountTentativeSubmissions,
+    getTotalApprovedSubmissions,
+    getTotalPendingSubmissions,
+    getTotalRejectedSubmissions,
+  ]);
+
+  const totalPengeluaranKeseluruhan = formatRupiah(
+    totalAmountTentativeSubmission
+  );
+  const totalPengeluaranApproved = formatRupiah(totalAmountApprovedSubmission);
   const summarySubmissions = [
-    { title: 'Total Submission', value: submissionTotal },
-    { title: 'Approved Submission', value: submissionApprovedTotal },
-    { title: 'Rejected Submission', value: submissionRejectedTotal },
+    { title: 'Total Submission', value: totalSubmission },
+    { title: 'Approved Submission', value: totalApprovedSubmissions },
+    { title: 'Rejected Submission', value: totalRejectedSubmissions },
     {
       title: 'Pending Submission',
-      value:
-        submissionTotal - submissionApprovedTotal - submissionRejectedTotal,
+      value: totalPendingSubmissions,
     },
   ];
   const summaryCost = [
@@ -67,9 +125,12 @@ const Dashboard = () => {
         <h1 className="text-xl sm:text-4xl font-bold text-base-300">
           Dashboard
         </h1>
-        <div className="flex" style={{ gap: screenWidth * 0.02 }}>
+        <div
+          className="flex sm:flex-row flex-col"
+          style={{ gap: screenWidth * 0.02 }}
+        >
           <div className="flex flex-col" style={{ gap: screenHeight * 0.02 }}>
-            <div className="stats shadow h-full">
+            <div className="stats shadow h-full flex flex-col sm:flex-row">
               {summarySubmissions.map((item) => (
                 <Container2
                   className={
@@ -142,43 +203,45 @@ const Dashboard = () => {
               />
             ))}
           </div>
-          <div className="h-full border-1 w-full rounded-sm border-base-200">
+          <div className=" border-1 w-full rounded-sm border-base-200 p-1">
             <div className="flex justify-between pl-3 pr-3 pt-3 pb-3 items-center">
-              <p>Recent Updates</p>
+              <p className="font-semibold">Recent Updates</p>
               <IoMdNotificationsOutline className="text-2xl" />
             </div>
             <ul className="list shadow border-base-200">
-              {submissionList?.items.map((item) => (
+              {recentUpdates?.map((item) => (
                 <RecentSubmissions
                   iconColor={
-                    item.status === 'approved'
+                    item.status.match(/Approved/i)
                       ? 'text-green-600'
-                      : item.status === 'rejected'
+                      : item.status.match(/Rejected/i)
                         ? 'text-red-600'
-                        : 'text-yellow-500'
+                        : item.status == 'Pending'
+                          ? 'text-yellow-500'
+                          : 'text-gray-500'
                   }
                   title={item.activity}
                   icon={
-                    item.status === 'approved' ? (
+                    item.status.match(/Approved/i) ? (
                       <FaCheckCircle />
-                    ) : item.status === 'rejected' ? (
+                    ) : item.status.match(/Rejected/i) ? (
                       <MdError />
-                    ) : (
+                    ) : item.status == 'Pending' ? (
                       <FaFileArrowUp />
+                    ) : (
+                      <RiDraftFill />
                     )
                   }
-                  subtitle={item.approval
-                    .map((approval) => approval.status)
-                    .toString()}
+                  subtitle={item.status}
                   date={dayjs(item.createdAt).format('DD-MMM-YYYY')}
                 />
               ))}
             </ul>
           </div>
         </div>
-        <div className="h-fit w-full border-base-200 border p-5 rounded-md">
+        <div className="h-fullw-full border-base-200 border p-5 rounded-md">
           <h1>Total Submissions Chart</h1>
-          <AreaChart data={submissionListGroupedByMonth} />
+          <AreaChart data={submissionListGroupedByDay} />
         </div>
       </div>
     </div>

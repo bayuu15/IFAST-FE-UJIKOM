@@ -1,9 +1,3 @@
-import { IoNotificationsOutline } from 'react-icons/io5';
-import { FaCheckCircle } from 'react-icons/fa';
-import { RiFileUploadFill } from 'react-icons/ri';
-import { IoIosCloseCircle } from 'react-icons/io';
-import { BsPatchCheck } from 'react-icons/bs';
-
 interface RecentSubmissionsProps {
   iconColor?: string;
   titleColor?: string;
@@ -28,7 +22,7 @@ const RecentSubmissions: React.FC<RecentSubmissionsProps> = ({
   return (
     <div>
       <li className="list-row items-center">
-        <div className={`text-4xl font-thin ${iconColor}`}>{icon}</div>
+        <div className={`text-2xl font-thin ${iconColor}`}>{icon}</div>
         <div className="list-col-grow">
           <div className={`font-bold ${titleColor}`}>{title}</div>
           <div

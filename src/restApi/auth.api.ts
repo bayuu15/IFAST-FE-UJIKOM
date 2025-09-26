@@ -17,8 +17,8 @@ export interface User {
 export interface LoginData {
   user: User;
   token: {
-    access_token : string,
-    refresh_token : string
+    access_token: string;
+    refresh_token: string;
   };
 }
 
@@ -36,11 +36,25 @@ export interface LoginCredentials {
 export const loginAPI = async (
   credentials: LoginCredentials
 ): Promise<LoginResponse> => {
-  const response = await apiClient.post<LoginResponse>('/api/v1/auth/login', credentials);
+  const response = await apiClient.post<LoginResponse>(
+    '/api/v1/auth/login',
+    credentials,
+    {
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Content-Type': 'application/json',
+        'ngrok-skip-browser-warning': 'true',
+      },
+    }
+  );
   return response.data;
 };
 
-export const refreshTokenAPI = async (refresh_token: string): Promise<LoginResponse> => {
-  const response = await apiClient.post<LoginResponse>('/api/v1/auth/refresh', {refresh_token} );
+export const refreshTokenAPI = async (
+  refresh_token: string
+): Promise<LoginResponse> => {
+  const response = await apiClient.post<LoginResponse>('/api/v1/auth/refresh', {
+    refresh_token,
+  });
   return response.data;
 };

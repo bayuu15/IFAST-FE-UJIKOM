@@ -9,7 +9,13 @@ export const getAllSubmission = async (
   payload?: string
 ): Promise<submissionResponse> => {
   const response = await apiClient.get<submissionResponse>(
-    `/api/v1/submission/show-all?${payload}`
+    `/api/v1/submission/show-all?${payload}`,
+    {
+      headers: {
+        'Content-Type': 'application/json',
+        'ngrok-skip-browser-warning': 'true',
+      },
+    }
   );
   return response.data;
 };

@@ -10,10 +10,19 @@ interface AreaChartProps {
 }
 
 const AreaChart: React.FC<AreaChartProps> = ({ data, colors, chartStyles }) => {
-  const labels = data.map((item) => item.month);
+  const labels = data.map((item) => item.day);
   const counts = data.map((item) => item.items.length);
 
   const chartOptions: ApexOptions = {
+    markers: {
+      size: 4,
+      colors: colors,
+      strokeColors: '#fff',
+      strokeWidth: 2,
+      hover: {
+        size: 7,
+      },
+    },
     xaxis: {
       categories: labels,
     },
