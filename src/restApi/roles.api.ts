@@ -24,8 +24,7 @@ export interface RoleRes {
 
 export const getRoles = async (payload?: string): Promise<rolesResponse> => {
   const response = await apiClient.get<rolesResponse>(
-    `/api/v1/roles/show-all?${payload}`,
-    { headers: { 'ngrok-skip-browser-warning': 'true' } }
+    `/api/v1/roles/show-all?${payload}`
   );
   return response.data;
 };
@@ -33,8 +32,7 @@ export const getRoles = async (payload?: string): Promise<rolesResponse> => {
 export const createRoles = async (data: RoleRes): Promise<rolesResponse> => {
   const response = await apiClient.post<rolesResponse>(
     `/api/v1/roles/create`,
-    data,
-    { headers: { 'ngrok-skip-browser-warning': 'true' } }
+    data
   );
   return response.data;
 };

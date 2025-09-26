@@ -2,7 +2,6 @@ import getErrorMessage from '@/restApi/helper.api';
 import {
   getPermisssion,
   ListPermissionData,
-  PermissionReq,
   PermissionResponse,
 } from '@/restApi/permission.api';
 import { create } from 'zustand';

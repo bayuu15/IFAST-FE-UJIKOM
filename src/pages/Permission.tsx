@@ -55,55 +55,12 @@ const Permission = () => {
     },
   ];
 
-  const tabel = [
-    {
-      no: 1,
-      roles: 'Admin',
-      permission: [
-        {
-          list: 'Data Satu',
-        },
-        {
-          list: 'Page Satu',
-        },
-        {
-          list: 'Data Satu',
-        },
-      ],
-    },
-    {
-      no: 2,
-      roles: 'Direktor',
-      permission: [
-        {
-          list: 'Data Dua',
-        },
-        {
-          list: 'Page Dua',
-        },
-      ],
-    },
-    {
-      no: 3,
-      roles: 'Manager',
-      permission: [
-        {
-          list: 'Data Tuga',
-        },
-        {
-          list: 'Page TIga',
-        },
-      ],
-    },
-  ];
-
   // function
   const handleNewPermission = async () => {
     openModal('new-permission');
   };
 
   const screenWidth = window.innerWidth;
-  const screenHeight = window.innerHeight;
 
   return (
     <>

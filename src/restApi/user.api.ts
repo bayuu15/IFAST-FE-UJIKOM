@@ -8,9 +8,7 @@ import {
 } from './utils/user';
 
 export const getDataUser = async (): Promise<UserResponse> => {
-  const response = await apiClient.get<UserResponse>('/api/v1/user/show-me', {
-    headers: { 'ngrok-skip-browser-warning': 'true' },
-  });
+  const response = await apiClient.get<UserResponse>('/api/v1/user/show-me');
   return response.data;
 };
 
@@ -18,10 +16,7 @@ export const getAllUsers = async (
   payload: string
 ): Promise<ListUsersResponse> => {
   const response = await apiClient.get<ListUsersResponse>(
-    `/api/v1/user/show-all?${payload}`,
-    {
-      headers: { 'ngrok-skip-browser-warning': 'true' },
-    }
+    `/api/v1/user/show-all?${payload}`
   );
   return response.data;
 };

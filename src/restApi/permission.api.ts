@@ -26,13 +26,7 @@ export const getPermisssion = async (
   payload?: string
 ): Promise<PermissionResponse> => {
   const response = await apiClient.get<PermissionResponse>(
-    `/api/v1/permission/show-all?${payload}`,
-    {
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'ngrok-skip-browser-warning': 'true',
-      },
-    }
+    `/api/v1/permission/show-all?${payload}`
   );
   return response.data;
 };
