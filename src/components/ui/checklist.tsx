@@ -1,13 +1,17 @@
+import clsx from 'clsx';
+
 interface checklistProps {
   checked?: boolean;
   onChange?: React.ChangeEventHandler<HTMLInputElement>;
   placeholder: string;
+  className?: string;
   onClick?: React.MouseEventHandler<HTMLInputElement>;
 }
 
 export const Checklist: React.FC<checklistProps> = ({
   checked,
   onChange,
+  className,
   placeholder,
   onClick,
 }) => {
@@ -15,7 +19,7 @@ export const Checklist: React.FC<checklistProps> = ({
     <label className="flex items-center w-fit mx-2">
       <input
         type="checkbox"
-        className="peer checkbox checkbox-accent"
+        className={clsx(`peer checkbox checkbox-accent`, className)}
         defaultChecked={false}
         checked={checked}
         onChange={onChange}
