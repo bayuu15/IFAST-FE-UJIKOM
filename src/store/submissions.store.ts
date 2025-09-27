@@ -22,6 +22,7 @@ interface AuthState {
   submissionList: submissionList | null;
   submissionData: submissionType | null;
   submissionListGroupedByDay: groupedSubmissionType[];
+  totalSubmissions: number;
   totalApprovedSubmissions: number;
   totalRejectedSubmissions: number;
   totalPendingSubmissions: number;
@@ -30,15 +31,26 @@ interface AuthState {
   totalDraftSubmission: number;
   isLoading: boolean;
   error: string | null;
-  getAllSubmission: (payload?: string) => Promise<void>;
+  getAllSubmission: (
+    payload?: string,
+    recentRole?: string | null,
+    userId?: string | null
+  ) => Promise<void>;
   getOneSubmission: (id: string) => Promise<void>;
-  getSubmissionGroupedByDay: () => Promise<void>;
-  getTotalApprovedSubmissions: () => Promise<void>;
-  getTotalRejectedSubmissions: () => Promise<void>;
-  getTotalPendingSubmissions: () => Promise<void>;
-  getTotalDraftSubmission: () => Promise<void>;
-  getTotalAmountTentativeSubmissions: () => Promise<void>;
-  getTotalAmountApprovedSubmissions: () => Promise<void>;
+  getSubmissionGroupedByDay: (
+    payload?: string,
+    userId?: string | null,
+    recentRole?: string | null
+  ) => Promise<void>;
+  getSummarySubmissions: (
+    payload?: string,
+    recentRole?: string | null,
+    userId?: string | null
+  ) => Promise<void>;
+  getTotalAmountSubmissions: (
+    recentRole: string | null,
+    userId: string | null
+  ) => Promise<void>;
   updateSubmission: (id: string, data: any) => Promise<void>;
   createSubmission: (data: createSubmission) => Promise<void>;
 }
@@ -48,7 +60,7 @@ const submissionStore = create<AuthState>((set) => ({
   totalDraftSubmission: 0,
   submissionData: null,
   submissionListGroupedByDay: [],
-  submissionTotal: 0,
+  totalSubmissions: 0,
   totalAmountApprovedSubmission: 0,
   totalAmountTentativeSubmission: 0,
   totalApprovedSubmissions: 0,
@@ -57,12 +69,20 @@ const submissionStore = create<AuthState>((set) => ({
   isLoading: false,
   error: null,
 
-  getAllSubmission: async (payload?: string) => {
+  getAllSubmission: async (payload, recentRole, userId) => {
     set({ isLoading: true, error: null });
     try {
       const response: submissionResponse = await getAllSubmission(payload);
+      const data =
+        recentRole === 'ADMIN'
+          ? response.data.items.filter((item) => item.status != 'DRAFT')
+          : response.data.items.filter((item) => item.userId === userId);
+      const finalData: submissionList = {
+        ...response.data,
+        items: data,
+      };
       set({
-        submissionList: response.data,
+        submissionList: finalData,
         isLoading: false,
       });
     } catch (error) {
@@ -77,16 +97,28 @@ const submissionStore = create<AuthState>((set) => ({
       });
     }
   },
-  getSubmissionGroupedByDay: async (payload?: string) => {
+
+  getSubmissionGroupedByDay: async (recentRole, userId) => {
     set({ isLoading: true, error: null });
     try {
-      const response: submissionResponse = await getAllSubmission(payload);
-      const data = response.data;
+      const res = await getAllSubmission();
+      const data = res.data;
       const newData = data.items.map((item) => ({
         ...item,
         createdAt: dayjs(item.createdAt).format('DD-MMMM-YYYY'),
       }));
-      const groupedByDay = groupBy(newData, (item) => item.createdAt);
+      const filteredData =
+        recentRole === 'ADMIN'
+          ? newData.filter(
+              (item) => item.status != 'DRAFT' && item.status != 'PENDING'
+            )
+          : newData.filter(
+              (item) =>
+                item.status != 'DRAFT' &&
+                item.status != 'PENDING' &&
+                item.userId === userId
+            );
+      const groupedByDay = groupBy(filteredData, (item) => item.createdAt);
       const finalData = Object.entries(groupedByDay).map(([day, items]) => ({
         day,
         items: items,
@@ -107,85 +139,50 @@ const submissionStore = create<AuthState>((set) => ({
       });
     }
   },
-  getTotalApprovedSubmissions: async () => {
+
+  getSummarySubmissions: async (userId, recentRole) => {
     set({ isLoading: true, error: null });
     try {
       const res = await getAllSubmission();
-      const totalApproved = res.data.items.filter(
+      const totalSubmissions = res.data.items.filter(
+        (item) => item.status != 'DRAFT' && item.status != 'PENDING'
+      );
+      const finalTotalSubmissions =
+        recentRole === 'ADMIN'
+          ? totalSubmissions.length
+          : totalSubmissions.filter((item) => item.userId === userId).length;
+
+      const filteredApprovedData = res.data.items.filter(
         (item) => item.status === 'APPROVED by ALL'
-      ).length;
-      set({
-        totalApprovedSubmissions: totalApproved,
-        isLoading: false,
-      });
-    } catch (error) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Oops...',
-        text: getErrorMessage(error, 'failed. Please try again.'),
-      });
-      set({
-        error: getErrorMessage(error, 'failed. Please try again.'),
-        isLoading: false,
-      });
-    }
-  },
-  getTotalRejectedSubmissions: async () => {
-    set({ isLoading: true, error: null });
-    try {
-      const res = await getAllSubmission();
-      const totalRejected = res.data.items.filter((item) =>
-        item.status.match(/REJECTED/i)
-      ).length;
-      set({
-        totalRejectedSubmissions: totalRejected,
-        isLoading: false,
-      });
-    } catch (error: any) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Oops...',
-        text: getErrorMessage(error, 'failed. Please try again.'),
-      });
-      set({
-        error: getErrorMessage(error, 'failed. Please try again.'),
-        isLoading: false,
-      });
-    }
-  },
-  getTotalPendingSubmissions: async () => {
-    set({ isLoading: true, error: null });
-    try {
-      const res = await getAllSubmission();
-      const totalPending = res.data.items.filter(
+      );
+      const finalFilteredApprovedData =
+        recentRole === 'ADMIN'
+          ? filteredApprovedData.length
+          : filteredApprovedData.filter((item) => item.userId === userId)
+              .length;
+
+      const filteredPendingData = res.data.items.filter(
         (item) => item.status === 'PENDING'
-      ).length;
-      set({
-        totalPendingSubmissions: totalPending,
-        isLoading: false,
-      });
-    } catch (error) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Oops...',
-        text: getErrorMessage(error, 'failed. Please try again.'),
-      });
-      set({
-        error: getErrorMessage(error, 'failed. Please try again.'),
-        isLoading: false,
-      });
-    }
-  },
-  getTotalDraftSubmission: async () => {
-    set({ isLoading: true, error: null });
-    try {
-      const res = await getAllSubmission();
-      const totalDraft = res.data.items.filter(
-        (item) => item.status === 'DRAFT'
       );
-      const totalDraftedSubmission = totalDraft.length;
+      const finalFilteredPendingData =
+        recentRole === 'ADMIN'
+          ? filteredPendingData.length
+          : filteredPendingData.filter((item) => item.userId === userId).length;
+
+      const filteredRejectedData = res.data.items.filter((item) =>
+        item.status.match(/REJECTED/i)
+      );
+      const finalFilteredRejectedData =
+        recentRole === 'ADMIN'
+          ? filteredRejectedData.length
+          : filteredRejectedData.filter((item) => item.userId === userId)
+              .length;
+
       set({
-        totalDraftSubmission: totalDraftedSubmission,
+        totalApprovedSubmissions: finalFilteredApprovedData,
+        totalPendingSubmissions: finalFilteredPendingData,
+        totalRejectedSubmissions: finalFilteredRejectedData,
+        totalSubmissions: finalTotalSubmissions,
         isLoading: false,
       });
     } catch (error) {
@@ -200,42 +197,38 @@ const submissionStore = create<AuthState>((set) => ({
       });
     }
   },
-  getTotalAmountApprovedSubmissions: async () => {
+  getTotalAmountSubmissions: async (recentRole, userId) => {
     set({ isLoading: true, error: null });
     try {
       const res = await getAllSubmission();
       const totalApproved = res.data.items.filter(
         (item) => item.status === 'APPROVED by ALL'
       );
-      const totalAmountApprovedSubmission = totalApproved.reduce(
+      const finalTotalApproved =
+        recentRole === 'ADMIN'
+          ? totalApproved
+          : totalApproved.filter((item) => item.userId === userId);
+      const totalAmountApprovedSubmission = finalTotalApproved.reduce(
+        (acc, item) => acc + item.totalAmount,
+        0
+      );
+
+      const totalTentative = res.data.items.filter(
+        (item) =>
+          item.status != 'APPROVED by ALL' &&
+          !item.status.match(/Rejected/i) &&
+          item.status != 'PENDING'
+      );
+      const finalTotalTentative =
+        recentRole === 'ADMIN'
+          ? totalTentative
+          : totalTentative.filter((item) => item.userId === userId);
+      const totalAmountTentativeSubmission = finalTotalTentative.reduce(
         (acc, item) => acc + item.totalAmount,
         0
       );
       set({
         totalAmountApprovedSubmission: totalAmountApprovedSubmission,
-        isLoading: false,
-      });
-    } catch (error) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Oops...',
-        text: getErrorMessage(error, 'failed. Please try again.'),
-      });
-      set({
-        error: getErrorMessage(error, 'failed. Please try again.'),
-        isLoading: false,
-      });
-    }
-  },
-  getTotalAmountTentativeSubmissions: async () => {
-    set({ isLoading: true, error: null });
-    try {
-      const res = await getAllSubmission();
-      const totalAmountTentativeSubmission = res.data.items.reduce(
-        (acc, item) => acc + item.totalAmount,
-        0
-      );
-      set({
         totalAmountTentativeSubmission: totalAmountTentativeSubmission,
         isLoading: false,
       });
@@ -251,6 +244,7 @@ const submissionStore = create<AuthState>((set) => ({
       });
     }
   },
+
   getOneSubmission: async (id: string) => {
     set({ isLoading: true, error: null });
     try {

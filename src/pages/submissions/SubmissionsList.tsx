@@ -18,6 +18,7 @@ import { addSubmissionShcema } from '@/schema/submission';
 import { CiViewList } from 'react-icons/ci';
 import { useNavigate } from 'react-router-dom';
 import { listed } from '@/constant/listed';
+import userStore from '@/store/user.store';
 
 interface type {
   label: string;
@@ -25,6 +26,8 @@ interface type {
 }
 
 const SubmissionsList = () => {
+  const recentRole = localStorage.getItem('role');
+  const userId = localStorage.getItem('userId');
   const { typeSubmission, getAllType } = typeStore();
   const { projectList, getAllProject } = projectStore();
   const { submissionList, getAllSubmission, createSubmission } =
@@ -40,8 +43,17 @@ const SubmissionsList = () => {
   useEffect(() => {
     const payload: string = `limit=${itemsPerPage}&page=${currentPage}&search=activity:${search}`;
     getAllType();
-    getAllSubmission(payload);
-  }, [itemsPerPage, currentPage, search, triger]);
+    getAllSubmission(payload, recentRole, userId);
+  }, [
+    itemsPerPage,
+    currentPage,
+    search,
+    triger,
+    getAllSubmission,
+    getAllType,
+    recentRole,
+    userId,
+  ]);
 
   useEffect(() => {
     if (typeSubmission) {

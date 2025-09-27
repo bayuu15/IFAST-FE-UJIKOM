@@ -29,6 +29,7 @@ export default function RoleSelection() {
 
   const handleNext = () => {
     localStorage.setItem('role', selectedRole ?? '');
+    localStorage.setItem('userId', user?.id ?? '');
     navigate(listed.dashboard);
   };
 

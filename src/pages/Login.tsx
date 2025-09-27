@@ -11,6 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import { listed } from '@/constant/listed';
 
 const Login = () => {
+  const session = localStorage.getItem('refresh');
   const [showPassword, setShowPassword] = useState(false);
   const { login, error, user } = useAuthStore();
   const navigate = useNavigate();
@@ -31,6 +32,12 @@ const Login = () => {
       })
     ),
   });
+
+  useEffect(() => {
+    if (session) {
+      navigate(listed.selectRole);
+    }
+  }, [session, navigate]);
 
   useEffect(() => {
     if (error) {

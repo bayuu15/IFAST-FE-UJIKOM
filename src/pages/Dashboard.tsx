@@ -3,78 +3,70 @@ import dayjs from 'dayjs';
 import { Container1, Container2 } from '@/components/ui/container';
 import RecentSubmissions from '@/components/ui/recentSubmissions';
 import { formatRupiah } from '@/helpers/formatRupiah';
-import submissionStore from '@/store/submissions.store';
 import { BsPatchCheck } from 'react-icons/bs';
 import { CiStickyNote } from 'react-icons/ci';
 import { FaCheckCircle } from 'react-icons/fa';
 import { FaCoins, FaFileArrowUp, FaSpinner } from 'react-icons/fa6';
 import { IoMdNotificationsOutline } from 'react-icons/io';
 import { MdError } from 'react-icons/md';
-import { useEffect, useState } from 'react';
-import userStore from '@/store/user.store';
-import { submissionType } from '@/restApi/utils/submission';
 import { RiDraftFill } from 'react-icons/ri';
-import SubmissionsList from './submissions/SubmissionsList';
-import { getAllSubmission } from '@/restApi/submission.api';
+import submissionStore from '@/store/submissions.store';
+import { useEffect } from 'react';
+import userStore from '@/store/user.store';
 
 const Dashboard = () => {
+  const { user } = userStore();
   const recentRole = localStorage.getItem('role');
+  const userId = localStorage.getItem('userId');
   const screenWidth = window.innerWidth;
   const screenHeight = window.innerHeight;
-  const [recentUpdates, setRecentUpdates] = useState<submissionType[]>([]);
-  const [totalSubmission, setTotalSubmission] = useState<number | string>(0);
-  const [totalPendingSubmissions, setTotalPendingSubmissions] =
-    useState<number>(0);
-  const [totalApprovedSubmissions, setTotalApprovedSubmissions] =
-    useState<number>(0);
-  const [totalRejectedSubmissions, setTotalRejectedSubmissions] =
-    useState<number>(0);
-
-  const { user } = userStore();
   const {
-    submissionList,
-    getTotalAmountApprovedSubmissions,
-    getTotalAmountTentativeSubmissions,
+    getAllSubmission,
+    getSubmissionGroupedByDay,
+    getSummarySubmissions,
+    getTotalAmountSubmissions,
     totalAmountApprovedSubmission,
     totalAmountTentativeSubmission,
+    totalApprovedSubmissions,
+    totalPendingSubmissions,
+    totalRejectedSubmissions,
+    totalSubmissions,
+    submissionList,
     submissionListGroupedByDay,
-    getSubmissionGroupedByDay,
-    getTotalDraftSubmission,
   } = submissionStore();
 
-  useEffect(async () => {
-    const res = await getAllSubmission();
-    const data =
-      recentRole == 'ADMIN'
-        ? res.data.items.filter((item) => item.status != 'DRAFT')
-        : res.data.items.filter((item) => item.userId == user?.id);
-    const finalData = data.length;
-    setTotalSubmission(finalData);
-  }, []);
+  useEffect(() => {
+    getAllSubmission('limit=3', recentRole, userId);
+    getSubmissionGroupedByDay('', recentRole, userId);
+    getSummarySubmissions('', recentRole, userId);
+    getTotalAmountSubmissions(recentRole, userId);
+  }, [recentRole, userId]);
 
-  const totalPengeluaranKeseluruhan = formatRupiah(
-    totalAmountTentativeSubmission
-  );
-  const totalPengeluaranApproved = formatRupiah(totalAmountApprovedSubmission);
-  const summarySubmissions = [
-    { title: 'Total Submission', value: totalSubmission },
-    { title: 'Approved Submission', value: totalApprovedSubmissions },
-    { title: 'Rejected Submission', value: totalRejectedSubmissions },
-    {
-      title: 'Pending Submission',
-      value: totalPendingSubmissions,
-    },
-  ];
-  const summaryCost = [
-    {
-      title: 'Monthly Approved Submission Cost',
-      value: totalPengeluaranApproved,
-    },
-    {
-      title: 'Tentative Monthly Submission Cost',
-      value: totalPengeluaranKeseluruhan,
-    },
-  ];
+  const summarySubmissions = {
+    title: 'Summary Submission',
+    items: [
+      {
+        title: 'Total Submission',
+        value: totalSubmissions,
+      },
+      { title: 'Approved Submission', value: totalApprovedSubmissions },
+      { title: 'Pending Submission', value: totalPendingSubmissions },
+      { title: 'Rejected Submission', value: totalRejectedSubmissions },
+    ],
+  };
+  const summaryCost = {
+    title: 'Summary Cost',
+    items: [
+      {
+        title: 'Approved Submission Cost',
+        value: formatRupiah(totalAmountApprovedSubmission),
+      },
+      {
+        title: 'Tentative Submission Cost',
+        value: formatRupiah(totalAmountTentativeSubmission),
+      },
+    ],
+  };
 
   return (
     <div
@@ -101,7 +93,7 @@ const Dashboard = () => {
         >
           <div className="flex flex-col" style={{ gap: screenHeight * 0.02 }}>
             <div className="stats shadow h-full flex flex-col sm:flex-row">
-              {summarySubmissions.map((item) => (
+              {summarySubmissions.items.map((item) => (
                 <Container2
                   className={
                     item.title == 'Total Submission'
@@ -147,7 +139,7 @@ const Dashboard = () => {
                 />
               ))}
             </div>
-            {summaryCost.map((item) => (
+            {summaryCost.items.map((item) => (
               <Container1
                 className="w-full"
                 title={item.title}
@@ -179,7 +171,7 @@ const Dashboard = () => {
               <IoMdNotificationsOutline className="text-2xl" />
             </div>
             <ul className="list shadow border-base-200">
-              {recentUpdates?.map((item) => (
+              {submissionList?.items.map((item) => (
                 <RecentSubmissions
                   iconColor={
                     item.status.match(/Approved/i)
