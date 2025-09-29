@@ -13,10 +13,10 @@ export const getDataUser = async (): Promise<UserResponse> => {
 };
 
 export const getAllUsers = async (
-  payload: string
+  payload?: string
 ): Promise<ListUsersResponse> => {
   const response = await apiClient.get<ListUsersResponse>(
-    `/api/v1/user/show-all?${payload}`
+    `api/v1/user/show-all?${payload}`
   );
   return response.data;
 };

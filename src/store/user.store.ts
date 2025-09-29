@@ -25,7 +25,7 @@ interface AuthState {
   error: string | null;
   userList: ListUsersData | null;
   dataUser: () => Promise<void>;
-  allUser: (payload: string) => Promise<void>;
+  allUser: (payload?: string) => Promise<void>;
   createUser: (data: addUser) => Promise<void>;
   addRoleUser: (id: string, data: RoleReq) => Promise<void>;
   addHirarkyUser: (id: string, data: HirarkyReq) => Promise<void>;
@@ -56,7 +56,7 @@ const userStore = create<AuthState>((set) => ({
     }
   },
 
-  allUser: async (payload: string) => {
+  allUser: async (payload?: string) => {
     set({ isLoading: true, error: null });
     try {
       const { data }: ListUsersResponse = await getAllUsers(payload);

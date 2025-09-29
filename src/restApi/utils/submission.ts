@@ -26,9 +26,9 @@ export interface detailSubmission {
   submissionId: string;
   name: string;
   qty: number;
-  category: category;
+  categoryId: string;
   amount: number;
-  evidence: string;
+  evidence: File;
 }
 
 export interface category {
@@ -83,11 +83,11 @@ export interface createSubmission {
   typeId: string;
   status: string;
 }
-
-export interface submissionDetail {
-  submissionId?: string | undefined;
+export interface addSubmissionDetail {
+  submissionId?: string;
   name: string;
   qty: number;
   categoryId: string;
   amount: number;
+  evidence: File;
 }

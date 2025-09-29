@@ -10,12 +10,13 @@ import Input from '@/components/ui/InputField';
 import FileUploader from '@/components/ui/FileUpload';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { addSubmissionDetail } from '@/type/submissionDetail';
 import { addSubmissionDetailShcema } from '@/schema/submissionDetail';
 import submissionDetailStore from '../../store/submissionsDetail.store';
 import Select from '@/components/ui/Select';
-import { detailSubmission } from '@/restApi/utils/submission';
+import { detailSubmission, submissionType } from '@/restApi/utils/submission';
 import Swal from 'sweetalert2';
+import { addSubmissionDetail } from '@/restApi/utils/submission';
+import { submitSubmissions } from '@/restApi/submission.api';
 
 interface type {
   label: string;
@@ -24,17 +25,22 @@ interface type {
 
 const SubmissionDetail = () => {
   const [searchParams] = useSearchParams();
-  const { submissionData, getOneSubmission , updateSubmission} = submissionStore();
+  const { submissionData, getOneSubmission } = submissionStore();
   const { category, getAllCategorySubmission } = categorySubmissionStore();
   const { createSubmissionDetail } = submissionDetailStore();
   const id = searchParams.get('id');
 
   const [categoryData, setCategoryData] = useState<type[]>([]);
+  const [data, setData] = useState<submissionType | null>(null);
   const [triger, setTriger] = useState<boolean>(false);
 
   useEffect(() => {
     getOneSubmission(id ?? '');
   }, [id, triger]);
+
+  useEffect(() => {
+    setData(submissionData);
+  }, [submissionData]);
 
   useEffect(() => {
     if (category) {
@@ -80,28 +86,31 @@ const SubmissionDetail = () => {
   };
 
   const handleSubmitSubmission = async () => {
-    const data = {
-      status: "SUBMITED"
+    if (submissionData) {
+      const data = {
+        ...submissionData,
+        status: 'PENDING',
+      };
+      await submitSubmissions(id ?? '', data);
     }
-    await updateSubmission(id ?? '', data);
-    setTriger(!triger)
+    setTriger(!triger);
   };
 
   const trigersubmission = () => {
     Swal.fire({
-      title: "Are you sure?",
+      title: 'Are you sure?',
       text: "You won't be able to revert this!",
-      icon: "warning",
+      icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Yes"
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes',
     }).then((result) => {
       if (result.isConfirmed) {
-        handleSubmitSubmission()
+        handleSubmitSubmission();
       }
     });
-  }
+  };
 
   return (
     <div className="w-full p-3">
@@ -156,15 +165,19 @@ const SubmissionDetail = () => {
         <div className="w-full sm:w-1/2 flex flex-col sm:mt-0 mt-5">
           <div className="w-full flex justify-end gap-2">
             <div className="flex gap-2">
-             
-              <button className={`btn btn-accent btn-sm ${submissionData?.status === "DRAFT" ? "" : "btn-disabled"}`} onClick={trigersubmission}>Submit</button>
+              <button
+                className={`btn btn-accent btn-sm ${submissionData?.status === 'DRAFT' ? '' : 'btn-disabled'}`}
+                onClick={trigersubmission}
+              >
+                Submit
+              </button>
             </div>
           </div>
           <div className="w-full flex flex-col mt-4 overflow-x-auto overflow-y-hidden">
             <span className="badge badge-info">{submissionData?.status}</span>
             <fieldset className="fieldset">
               <legend className="fieldset-legend">Total Submission</legend>
-              <span className="text-5xl font-bold text-info">
+              <span className="text-2xl sm:text-5xl font-bold text-info">
                 {formatRupiah(submissionData?.totalAmount ?? 0)}
               </span>
             </fieldset>
@@ -174,7 +187,10 @@ const SubmissionDetail = () => {
 
       <div className="mt-3 flex flex-col justify-start bg-neutral p-3 rounded shadow">
         <div className="w-full justify-end flex">
-          <button className={`btn btn-accent btn-sm ${submissionData?.status === "DRAFT" ? "" : "btn-disabled"}`} onClick={handleAdd}>
+          <button
+            className={`btn btn-accent btn-sm ${submissionData?.status === 'DRAFT' ? '' : 'btn-disabled'}`}
+            onClick={handleAdd}
+          >
             Add
           </button>
         </div>
@@ -192,7 +208,7 @@ const SubmissionDetail = () => {
               </tr>
             </thead>
             <tbody>
-              {submissionData?.submissionDetail.map(
+              {data?.submissionDetail.map(
                 (item: detailSubmission, i: number) => (
                   <tr key={i}>
                     <td>{i + 1}</td>

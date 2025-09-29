@@ -17,8 +17,14 @@ import {
   submissionType,
 } from '@/restApi/utils/submission';
 import { listed } from '@/constant/listed';
+import { AxiosError } from 'axios';
+import { addSubmission } from '@/type/submission';
 
 interface AuthState {
+  role: string | null;
+  userId: string | null;
+  setRole: (role: string) => void;
+  setUserId: (userId: string) => void;
   submissionList: submissionList | null;
   submissionData: submissionType | null;
   submissionListGroupedByDay: groupedSubmissionType[];
@@ -31,31 +37,23 @@ interface AuthState {
   totalDraftSubmission: number;
   isLoading: boolean;
   error: string | null;
-  getAllSubmission: (
-    payload?: string,
-    recentRole?: string | null,
-    userId?: string | null
+  getAllSubmission: (payload?: string) => Promise<void>;
+  getOneSubmission: (id: string | undefined) => Promise<void>;
+  getSubmissionGroupedByDay: (payload?: string) => Promise<void>;
+  getSummarySubmissions: (payload?: string) => Promise<void>;
+  getTotalAmountSubmissions: () => Promise<void>;
+  updateSubmission: (
+    id: string | undefined,
+    data: addSubmission
   ) => Promise<void>;
-  getOneSubmission: (id: string) => Promise<void>;
-  getSubmissionGroupedByDay: (
-    payload?: string,
-    userId?: string | null,
-    recentRole?: string | null
-  ) => Promise<void>;
-  getSummarySubmissions: (
-    payload?: string,
-    recentRole?: string | null,
-    userId?: string | null
-  ) => Promise<void>;
-  getTotalAmountSubmissions: (
-    recentRole: string | null,
-    userId: string | null
-  ) => Promise<void>;
-  updateSubmission: (id: string, data: any) => Promise<void>;
   createSubmission: (data: createSubmission) => Promise<void>;
 }
 
-const submissionStore = create<AuthState>((set) => ({
+const submissionStore = create<AuthState>((set, get) => ({
+  role: '',
+  userId: '',
+  setRole: (role: string) => set({ role }),
+  setUserId: (userId: string) => set({ userId }),
   submissionList: null,
   totalDraftSubmission: 0,
   submissionData: null,
@@ -69,37 +67,57 @@ const submissionStore = create<AuthState>((set) => ({
   isLoading: false,
   error: null,
 
-  getAllSubmission: async (payload, recentRole, userId) => {
+  getAllSubmission: async (payload) => {
     set({ isLoading: true, error: null });
+    const { role, userId } = get();
+
     try {
       const response: submissionResponse = await getAllSubmission(payload);
       const data =
-        recentRole === 'ADMIN'
-          ? response.data.items.filter((item) => item.status != 'DRAFT')
-          : response.data.items.filter((item) => item.userId === userId);
+        role === 'ADMIN'
+          ? response.data.items.filter((item) => item.status !== 'DRAFT')
+          : response.data.items.filter(
+              (item) =>
+                item.userId === userId ||
+                item.approval.some((appr) => appr.approverId === userId)
+            );
       const finalData: submissionList = {
         ...response.data,
         items: data,
       };
+
       set({
         submissionList: finalData,
         isLoading: false,
       });
     } catch (error) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Oops...',
-        text: getErrorMessage(error, 'failed. Please try again.'),
-      });
-      set({
-        error: getErrorMessage(error, 'failed. Please try again.'),
-        isLoading: false,
-      });
+      if (error instanceof AxiosError) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops...',
+          text: getErrorMessage(error, 'failed. Please try again.'),
+        });
+        set({
+          error: getErrorMessage(error, 'failed. Please try again.'),
+          isLoading: false,
+        });
+      } else if (error instanceof Error) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops...',
+          text: getErrorMessage(error, 'failed. Please try again.'),
+        });
+        set({
+          error: getErrorMessage(error, 'failed. Please try again.'),
+          isLoading: false,
+        });
+      }
     }
   },
 
-  getSubmissionGroupedByDay: async (recentRole, userId) => {
+  getSubmissionGroupedByDay: async () => {
     set({ isLoading: true, error: null });
+    const { role, userId } = get();
     try {
       const res = await getAllSubmission();
       const data = res.data;
@@ -108,7 +126,7 @@ const submissionStore = create<AuthState>((set) => ({
         createdAt: dayjs(item.createdAt).format('DD-MMMM-YYYY'),
       }));
       const filteredData =
-        recentRole === 'ADMIN'
+        role === 'ADMIN'
           ? newData.filter(
               (item) => item.status != 'DRAFT' && item.status != 'PENDING'
             )
@@ -128,55 +146,48 @@ const submissionStore = create<AuthState>((set) => ({
         isLoading: false,
       });
     } catch (error) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Oops...',
-        text: getErrorMessage(error, 'failed. Please try again.'),
-      });
-      set({
-        error: getErrorMessage(error, 'failed. Please try again.'),
-        isLoading: false,
-      });
+      if (error instanceof AxiosError) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops...',
+          text: getErrorMessage(error, 'failed. Please try again.'),
+        });
+        set({
+          error: getErrorMessage(error, 'failed. Please try again.'),
+          isLoading: false,
+        });
+      } else if (error instanceof Error) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops...',
+          text: getErrorMessage(error, 'failed. Please try again.'),
+        });
+        set({
+          error: getErrorMessage(error, 'failed. Please try again.'),
+          isLoading: false,
+        });
+      }
     }
   },
 
-  getSummarySubmissions: async (userId, recentRole) => {
+  getSummarySubmissions: async () => {
     set({ isLoading: true, error: null });
     try {
+      const { role, userId } = get();
       const res = await getAllSubmission();
-      const totalSubmissions = res.data.items.filter(
-        (item) => item.status != 'DRAFT' && item.status != 'PENDING'
+      const filteredData = res.data.items.filter((item) =>
+        role === 'ADMIN' ? item.status !== 'DRAFT' : item.userId === userId
       );
-      const finalTotalSubmissions =
-        recentRole === 'ADMIN'
-          ? totalSubmissions.length
-          : totalSubmissions.filter((item) => item.userId === userId).length;
-
-      const filteredApprovedData = res.data.items.filter(
+      const finalFilteredApprovedData = filteredData.filter(
         (item) => item.status === 'APPROVED by ALL'
-      );
-      const finalFilteredApprovedData =
-        recentRole === 'ADMIN'
-          ? filteredApprovedData.length
-          : filteredApprovedData.filter((item) => item.userId === userId)
-              .length;
-
-      const filteredPendingData = res.data.items.filter(
-        (item) => item.status === 'PENDING'
-      );
-      const finalFilteredPendingData =
-        recentRole === 'ADMIN'
-          ? filteredPendingData.length
-          : filteredPendingData.filter((item) => item.userId === userId).length;
-
-      const filteredRejectedData = res.data.items.filter((item) =>
+      ).length;
+      const finalFilteredRejectedData = filteredData.filter((item) =>
         item.status.match(/REJECTED/i)
-      );
-      const finalFilteredRejectedData =
-        recentRole === 'ADMIN'
-          ? filteredRejectedData.length
-          : filteredRejectedData.filter((item) => item.userId === userId)
-              .length;
+      ).length;
+      const finalFilteredPendingData = filteredData.filter(
+        (item) => item.status === 'PENDING'
+      ).length;
+      const finalTotalSubmissions = filteredData.length;
 
       set({
         totalApprovedSubmissions: finalFilteredApprovedData,
@@ -186,26 +197,39 @@ const submissionStore = create<AuthState>((set) => ({
         isLoading: false,
       });
     } catch (error) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Oops...',
-        text: getErrorMessage(error, 'failed. Please try again.'),
-      });
-      set({
-        error: getErrorMessage(error, 'failed. Please try again.'),
-        isLoading: false,
-      });
+      if (error instanceof AxiosError) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops...',
+          text: getErrorMessage(error, 'failed. Please try again.'),
+        });
+        set({
+          error: getErrorMessage(error, 'failed. Please try again.'),
+          isLoading: false,
+        });
+      } else if (error instanceof Error) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops...',
+          text: getErrorMessage(error, 'failed. Please try again.'),
+        });
+        set({
+          error: getErrorMessage(error, 'failed. Please try again.'),
+          isLoading: false,
+        });
+      }
     }
   },
-  getTotalAmountSubmissions: async (recentRole, userId) => {
+  getTotalAmountSubmissions: async () => {
     set({ isLoading: true, error: null });
+    const { role, userId } = get();
     try {
       const res = await getAllSubmission();
       const totalApproved = res.data.items.filter(
         (item) => item.status === 'APPROVED by ALL'
       );
       const finalTotalApproved =
-        recentRole === 'ADMIN'
+        role === 'ADMIN'
           ? totalApproved
           : totalApproved.filter((item) => item.userId === userId);
       const totalAmountApprovedSubmission = finalTotalApproved.reduce(
@@ -215,12 +239,10 @@ const submissionStore = create<AuthState>((set) => ({
 
       const totalTentative = res.data.items.filter(
         (item) =>
-          item.status != 'APPROVED by ALL' &&
-          !item.status.match(/Rejected/i) &&
-          item.status != 'PENDING'
+          item.status != 'APPROVED by ALL' && !item.status.match(/Rejected/i)
       );
       const finalTotalTentative =
-        recentRole === 'ADMIN'
+        role === 'ADMIN'
           ? totalTentative
           : totalTentative.filter((item) => item.userId === userId);
       const totalAmountTentativeSubmission = finalTotalTentative.reduce(
@@ -233,19 +255,31 @@ const submissionStore = create<AuthState>((set) => ({
         isLoading: false,
       });
     } catch (error) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Oops...',
-        text: getErrorMessage(error, 'failed. Please try again.'),
-      });
-      set({
-        error: getErrorMessage(error, 'failed. Please try again.'),
-        isLoading: false,
-      });
+      if (error instanceof AxiosError) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops...',
+          text: getErrorMessage(error, 'failed. Please try again.'),
+        });
+        set({
+          error: getErrorMessage(error, 'failed. Please try again.'),
+          isLoading: false,
+        });
+      } else if (error instanceof Error) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops...',
+          text: getErrorMessage(error, 'failed. Please try again.'),
+        });
+        set({
+          error: getErrorMessage(error, 'failed. Please try again.'),
+          isLoading: false,
+        });
+      }
     }
   },
 
-  getOneSubmission: async (id: string) => {
+  getOneSubmission: async (id: string | undefined) => {
     set({ isLoading: true, error: null });
     try {
       const { data } = await getOneSubmissions(id);
@@ -254,19 +288,31 @@ const submissionStore = create<AuthState>((set) => ({
         submissionData: data,
         isLoading: false,
       });
-    } catch (error: any) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Oops...',
-        text: getErrorMessage(error, 'failed. Please try again.'),
-      });
-      set({
-        error: getErrorMessage(error, 'failed. Please try again.'),
-        isLoading: false,
-      });
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops...',
+          text: getErrorMessage(error, 'failed. Please try again.'),
+        });
+        set({
+          error: getErrorMessage(error, 'failed. Please try again.'),
+          isLoading: false,
+        });
+      } else if (error instanceof Error) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops...',
+          text: getErrorMessage(error, 'failed. Please try again.'),
+        });
+        set({
+          error: getErrorMessage(error, 'failed. Please try again.'),
+          isLoading: false,
+        });
+      }
     }
   },
-  updateSubmission: async (id: string, data: any) => {
+  updateSubmission: async (id: string | undefined, data: addSubmission) => {
     set({ isLoading: true, error: null });
     try {
       await editSubmissions(id, data);
@@ -274,38 +320,64 @@ const submissionStore = create<AuthState>((set) => ({
       set({
         isLoading: false,
       });
-    } catch (error: any) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Oops...',
-        text: getErrorMessage(error, 'failed. Please try again.'),
-      });
-      set({
-        error: getErrorMessage(error, 'failed. Please try again.'),
-        isLoading: false,
-      });
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops...',
+          text: getErrorMessage(error, 'failed. Please try again.'),
+        });
+        set({
+          error: getErrorMessage(error, 'failed. Please try again.'),
+          isLoading: false,
+        });
+      } else if (error instanceof Error) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops...',
+          text: getErrorMessage(error, 'failed. Please try again.'),
+        });
+        set({
+          error: getErrorMessage(error, 'failed. Please try again.'),
+          isLoading: false,
+        });
+      }
     }
   },
   createSubmission: async (data: createSubmission) => {
     set({ isLoading: true, error: null });
     try {
       const response = await createSubmissions(data);
-      const id = response.data.id;
+      const id = response.data.items.filter(
+        (item) => item.id === data.projectId
+      );
       window.location.href = `${listed.submissionDetail}?id=${id}`;
 
       set({
         isLoading: false,
       });
-    } catch (error: any) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Oops...',
-        text: getErrorMessage(error, 'failed. Please try again.'),
-      });
-      set({
-        error: getErrorMessage(error, 'failed. Please try again.'),
-        isLoading: false,
-      });
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops...',
+          text: getErrorMessage(error, 'failed. Please try again.'),
+        });
+        set({
+          error: getErrorMessage(error, 'failed. Please try again.'),
+          isLoading: false,
+        });
+      } else if (error instanceof Error) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops...',
+          text: getErrorMessage(error, 'failed. Please try again.'),
+        });
+        set({
+          error: getErrorMessage(error, 'failed. Please try again.'),
+          isLoading: false,
+        });
+      }
     }
   },
 }));

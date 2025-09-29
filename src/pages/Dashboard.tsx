@@ -15,11 +15,10 @@ import { useEffect } from 'react';
 import userStore from '@/store/user.store';
 
 const Dashboard = () => {
-  const { user } = userStore();
-  const recentRole = localStorage.getItem('role');
-  const userId = localStorage.getItem('userId');
+  const { userList, allUser } = userStore();
   const screenWidth = window.innerWidth;
   const screenHeight = window.innerHeight;
+
   const {
     getAllSubmission,
     getSubmissionGroupedByDay,
@@ -36,11 +35,28 @@ const Dashboard = () => {
   } = submissionStore();
 
   useEffect(() => {
-    getAllSubmission('limit=3', recentRole, userId);
-    getSubmissionGroupedByDay('', recentRole, userId);
-    getSummarySubmissions('', recentRole, userId);
-    getTotalAmountSubmissions(recentRole, userId);
-  }, [recentRole, userId]);
+    getSummarySubmissions();
+  }, [
+    getSummarySubmissions,
+    totalAmountApprovedSubmission,
+    totalAmountTentativeSubmission,
+    totalRejectedSubmissions,
+    totalApprovedSubmissions,
+    totalPendingSubmissions,
+    totalSubmissions,
+  ]);
+
+  useEffect(() => {
+    getAllSubmission('limit=3');
+    getSubmissionGroupedByDay('');
+    getTotalAmountSubmissions();
+    allUser();
+  }, [
+    allUser,
+    getSubmissionGroupedByDay,
+    getAllSubmission,
+    getTotalAmountSubmissions,
+  ]);
 
   const summarySubmissions = {
     title: 'Summary Submission',
@@ -81,8 +97,12 @@ const Dashboard = () => {
         style={{ marginBottom: screenHeight * 0.05, gap: screenHeight * 0.02 }}
       >
         <p className="text-xl sm:text-xl w-fit">
-          Hi {user?.fullName || 'Admin'}, <br></br>
-          <span className="font-bold text-base-400">Welcome Back!</span>
+          Hi{' '}
+          {userList?.items.find(
+            (user) => user.id === localStorage.getItem('userId')
+          )?.fullName || 'Admin'}
+          , <br></br>
+          <span className="font-bold text-base-400"> Welcome Back!</span>
         </p>
         <h1 className="text-xl sm:text-4xl font-bold text-base-300">
           Dashboard
@@ -178,7 +198,7 @@ const Dashboard = () => {
                       ? 'text-green-600'
                       : item.status.match(/Rejected/i)
                         ? 'text-red-600'
-                        : item.status == 'Pending'
+                        : item.status == 'PENDING'
                           ? 'text-yellow-500'
                           : 'text-gray-500'
                   }
@@ -188,7 +208,7 @@ const Dashboard = () => {
                       <FaCheckCircle />
                     ) : item.status.match(/Rejected/i) ? (
                       <MdError />
-                    ) : item.status == 'Pending' ? (
+                    ) : item.status == 'PENDING' ? (
                       <FaFileArrowUp />
                     ) : (
                       <RiDraftFill />

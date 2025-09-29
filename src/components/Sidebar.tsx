@@ -82,7 +82,7 @@ const Sidebar: React.FC<SidebarProps> = ({ logo }) => {
                                 <li
                                   className={`my-2 transition duration-200 ${
                                     activeMenuItem === subItem.path
-                                      ? 'bg-base-200 font-bold rounded'
+                                      ? 'bg-cyan-100 font-bold rounded-sm'
                                       : ''
                                   }`}
                                   onClick={() =>

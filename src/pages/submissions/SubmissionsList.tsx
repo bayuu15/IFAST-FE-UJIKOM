@@ -18,32 +18,59 @@ import { addSubmissionShcema } from '@/schema/submission';
 import { CiViewList } from 'react-icons/ci';
 import { useNavigate } from 'react-router-dom';
 import { listed } from '@/constant/listed';
+import dayjs from 'dayjs';
+import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
+import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
+import { deleteSubmissions } from '@/restApi/submission.api';
+import { IoMdClose } from 'react-icons/io';
 import userStore from '@/store/user.store';
 
 interface type {
   label: string;
   value: string;
 }
-
 const SubmissionsList = () => {
+  dayjs.extend(isSameOrBefore);
+  dayjs.extend(isSameOrAfter);
+  const { userList, allUser } = userStore();
   const recentRole = localStorage.getItem('role');
   const userId = localStorage.getItem('userId');
+  const [selectedId, setSelectedId] = useState<string>();
+  const [selectedType, setSelectedType] = useState<string | null>(null);
   const { typeSubmission, getAllType } = typeStore();
   const { projectList, getAllProject } = projectStore();
-  const { submissionList, getAllSubmission, createSubmission } =
-    submissionStore();
+  const {
+    submissionList,
+    getAllSubmission,
+    createSubmission,
+    getOneSubmission,
+    submissionData,
+    updateSubmission,
+  } = submissionStore();
   const [currentPage, setCurrentPage] = useState<number>(1);
+  const [startDate, setStartDate] = useState<string>(
+    dayjs().startOf('year').format('YYYY-MMMM-DD')
+  );
+  const [endDate, setEndDate] = useState<string>(
+    dayjs().endOf('year').format('YYYY-MMMM-DD')
+  );
   const [search, setSearch] = useState<string>('');
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [triger, setTriger] = useState<boolean>(false);
   const [dataType, setDataType] = useState<type[]>([]);
+  const data = submissionList?.items;
   const [dataProject, setDataProject] = useState<type[]>([]);
+  const [dataSubmission, setDataSubmission] = useState<
+    submissionType[] | undefined
+  >(data);
   const navigate = useNavigate();
 
   useEffect(() => {
     const payload: string = `limit=${itemsPerPage}&page=${currentPage}&search=activity:${search}`;
     getAllType();
-    getAllSubmission(payload, recentRole, userId);
+    getAllSubmission(payload);
+    allUser();
+    getAllProject();
   }, [
     itemsPerPage,
     currentPage,
@@ -53,6 +80,8 @@ const SubmissionsList = () => {
     getAllType,
     recentRole,
     userId,
+    allUser,
+    getAllProject,
   ]);
 
   useEffect(() => {
@@ -72,6 +101,47 @@ const SubmissionsList = () => {
     }
   }, [typeSubmission, projectList]);
 
+  useEffect(() => {
+    if (!submissionList?.items) {
+      setDataSubmission([]);
+      return;
+    }
+
+    const start = startDate ? dayjs(startDate) : dayjs().startOf('year');
+    const end = endDate ? dayjs(endDate) : dayjs().endOf('year');
+
+    const filterData = submissionList.items.filter((item) => {
+      const itemDate = dayjs(item.date);
+
+      if (selectedType) {
+        return (
+          itemDate.isSameOrAfter(start, 'day') &&
+          itemDate.isSameOrBefore(end, 'day') &&
+          item.typeId === selectedType
+        );
+      }
+
+      return (
+        itemDate.isSameOrAfter(start, 'day') &&
+        itemDate.isSameOrBefore(end, 'day')
+      );
+    });
+
+    setDataSubmission(filterData);
+  }, [submissionList, startDate, endDate, selectedType]);
+
+  useEffect(() => {
+    if (submissionData && selectedId) {
+      reset({
+        projectId: submissionData.projectId,
+        date: submissionData.date,
+        activity: submissionData.activity,
+        description: submissionData.description,
+        typeId: submissionData.typeId,
+      });
+    }
+  }, [submissionData, selectedId]);
+
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
   };
@@ -79,11 +149,17 @@ const SubmissionsList = () => {
     setItemsPerPage(newItemsPerPage);
   };
 
-  const handleAddTriger = async () => {
+  const handleTriger = async () => {
+    setSelectedId('');
     const payload: string = `limit=50`;
     await getAllProject(payload);
+    openModal('submission');
+  };
 
-    openModal('add-submission');
+  const handleEdit = async (id?: string) => {
+    setSelectedId(id); // simpan dulu id
+    await getOneSubmission(id); // setelah ini, submissionData akan update
+    openModal('submission'); // form akan otomatis ke-reset via useEffect
   };
 
   const {
@@ -103,16 +179,52 @@ const SubmissionsList = () => {
   });
 
   const onSubmit: SubmitHandler<addSubmission> = async (value) => {
+    reset({
+      projectId: '',
+      date: '',
+      activity: '',
+      description: '',
+      typeId: '',
+    });
     const data = { ...value, status: 'DRAFT' };
     await createSubmission(data);
-    closeModal('add-submission');
-    reset();
+    closeModal('submission');
+    setTriger(!triger);
+  };
+
+  const onEditSubmit: SubmitHandler<addSubmission> = async (value) => {
+    reset({
+      projectId: '',
+      date: '',
+      activity: '',
+      description: '',
+      typeId: '',
+    });
+    await updateSubmission(selectedId, value);
+    closeModal('submission');
     setTriger(!triger);
   };
 
   const handleDetail = (id: string) => {
     navigate(`${listed.submissionDetail}?id=${id}`);
   };
+
+  const handleDelete = async (id: string) => {
+    await deleteSubmissions(id);
+    setTriger((prev) => !prev);
+  };
+
+  const handleClose = () => {
+    closeModal('submission');
+    reset({
+      projectId: '',
+      date: '',
+      activity: '',
+      description: '',
+      typeId: '',
+    });
+  };
+
   return (
     <>
       <div className="w-full p-3">
@@ -120,24 +232,24 @@ const SubmissionsList = () => {
           <p className="text-2xl font-bold">Submission List</p>
           <p className="text-sm">View and manage your Submisstion records</p>
         </div>
-        <div className="mt-3 flex justify-between bg-neutral p-3 rounded shadow">
+        <div className="mt-3 flex justify-between bg-base-100 p-3 rounded shadow">
           <div className="flex gap-2">
             <fieldset className="fieldset">
               <legend className="fieldset-legend">from</legend>
               <Input
                 type="date"
-                placeholder="Email"
-                // error={errors?.email}
-                // {...register("email")}
+                onChange={(e) =>
+                  setStartDate(dayjs(e.target.value).format('YYYY-MM-DD'))
+                }
               />
             </fieldset>
             <fieldset className="fieldset">
               <legend className="fieldset-legend">to</legend>
               <Input
                 type="date"
-                placeholder="Email"
-                // error={errors?.email}
-                // {...register("email")}
+                onChange={(e) =>
+                  setEndDate(dayjs(e.target.value).format('YYYY-MM-DD'))
+                }
               />
             </fieldset>
             <fieldset className="fieldset">
@@ -146,8 +258,7 @@ const SubmissionsList = () => {
                 data={dataType}
                 className="w-full"
                 placeholder="Type"
-                // error={errors?.ownershipStatus}
-                // {...register('ownershipStatus')}
+                onChange={(e) => setSelectedType(e.target.value)}
               />
             </fieldset>
           </div>
@@ -163,7 +274,7 @@ const SubmissionsList = () => {
             </fieldset>
             <button
               className="btn btn-secondary mb-1"
-              onClick={handleAddTriger}
+              onClick={() => handleTriger()}
             >
               <Plus />
               Add
@@ -174,13 +285,15 @@ const SubmissionsList = () => {
             </button>
           </div>
         </div>
-        <div className="mt-3 flex flex-col bg-neutral p-3 rounded shadow">
+        <div className="mt-3 flex flex-col bg-base-100 p-3 rounded shadow">
           <div className="overflow-x-auto w-full">
             <table className="table table-auto table-zebra sm:table-fixed w-full">
               <thead>
                 <tr>
                   <th className="w-10">No</th>
                   <th>Number</th>
+                  <th>Applicant Name</th>
+                  <th>Project Name</th>
                   <th>Date</th>
                   <th>Total Amount</th>
                   <th>Last Status</th>
@@ -188,64 +301,63 @@ const SubmissionsList = () => {
                 </tr>
               </thead>
               <tbody>
-                {submissionList?.items.map(
-                  (item: submissionType, i: number) => (
-                    <tr key={i}>
-                      <th>{i + 1}</th>
-                      <td>{item.number}</td>
-                      <td>{formatDateTime(item.date)}</td>
-                      <td>{formatRupiah(item.totalAmount)}</td>
-                      <td>
-                        {item.status === 'DRAFT' && (
-                          <button className="btn btn-xs btn-info btn-dash">
-                            {item.status}
-                          </button>
-                        )}
-                        {item.status !== 'DRAFT' && (
-                          <button
-                            className={`btn btn-xs btn-dash ${
-                              item?.approval[0]?.status === 'REJECT'
-                                ? 'btn-error'
-                                : 'btn-accent'
-                            }`}
-                          >{`${item?.approval[0]?.status} ${
-                            item.approval[0]?.status === 'APPROVED'
-                              ? ''
-                              : ` by ${item?.approval[0]?.requiredRole}`
-                          }`}</button>
-                        )}
-                      </td>
-                      <td>
-                        <div className="flex">
-                          <button
-                            className={`btn btn-sm  btn-ghost tooltip tooltip-info`}
-                            data-tip="detail submission"
-                            onClick={() => handleDetail(item.id)}
-                          >
-                            <CiViewList />
-                          </button>
-                          <button
-                            className={`btn btn-sm  btn-ghost tooltip tooltip-warning ${
-                              item.status !== 'DRAFT' ? 'btn-disabled' : ''
-                            }`}
-                            data-tip="edit"
-                          >
-                            <BsPencil />
-                          </button>
+                {dataSubmission?.map((item: submissionType, i: number) => (
+                  <tr key={i}>
+                    <th>{i + 1}</th>
+                    <td>{item.number}</td>
+                    <td>
+                      {userList?.items.find((user) => user.id === item.userId)
+                        ?.fullName || 'No Name'}
+                    </td>
+                    <td>
+                      {projectList?.items.find(
+                        (project) => project.id === item.projectId
+                      )?.name || 'No Project'}
+                    </td>
+                    <td>{formatDateTime(item.date)}</td>
+                    <td>{formatRupiah(item.totalAmount)}</td>
+                    <td>
+                      <button
+                        className={`btn btn-soft ${item.status === 'PENDING' ? 'btn-warning' : item.status.match(/APPROVED/i) ? `btn-success` : item.status.match(/REJECTED/i) ? `btn-error` : `btn-info`}`}
+                      >
+                        {item.status}
+                      </button>
+                    </td>
+                    <td>
+                      <div className="flex">
+                        <button
+                          className={`btn btn-sm  btn-ghost tooltip tooltip-info`}
+                          data-tip="detail submission"
+                          onClick={() => handleDetail(item.id)}
+                        >
+                          <CiViewList />
+                        </button>
+                        <button
+                          className={`btn btn-sm  btn-ghost tooltip tooltip-warning ${
+                            item.status !== 'DRAFT' ? 'btn-disabled' : ''
+                          }`}
+                          data-tip="edit"
+                          onClick={() => {
+                            handleEdit(item.id);
+                            setSelectedId(item.id);
+                          }}
+                        >
+                          <BsPencil />
+                        </button>
 
-                          <button
-                            className={`btn btn-sm  btn-ghost tooltip tooltip-error ${
-                              item.status !== 'DRAFT' ? 'btn-disabled' : ''
-                            }`}
-                            data-tip="delete"
-                          >
-                            <BsTrash />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                )}
+                        <button
+                          className={`btn btn-sm  btn-ghost tooltip tooltip-error ${
+                            item.status !== 'DRAFT' ? 'btn-disabled' : ''
+                          }`}
+                          data-tip="delete"
+                          onClick={() => handleDelete(item.id)}
+                        >
+                          <BsTrash />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
@@ -261,11 +373,18 @@ const SubmissionsList = () => {
         </div>
       </div>
 
-      <Modal id="add-submission">
-        <span className="text-lg font-bold">Submission</span>
+      <Modal id="submission">
+        <div className="w-full flex justify-end text-right">
+          <button onClick={() => handleClose()}>
+            <IoMdClose className="text-3xl cursor-pointer" />
+          </button>
+        </div>
+        <span className="text-lg font-bold">
+          {selectedId ? 'Edit Submission' : 'New Submission'}
+        </span>
         <div className="mt-3">
           <fieldset className="fieldset">
-            <legend className="fieldset-legend">type</legend>
+            <legend className="fieldset-legend">Type</legend>
             <Select
               data={dataType}
               className="w-full"
@@ -318,18 +437,12 @@ const SubmissionsList = () => {
         </div>
         <div className="w-full flex justify-end gap-3 mt-5">
           <button
-            className="btn btn-outline btn-sm"
-            onClick={() => {
-              closeModal('add-submission');
-            }}
+            className="btn bg-cyan-500 text-white btn-medium"
+            onClick={
+              selectedId ? handleSubmit(onEditSubmit) : handleSubmit(onSubmit)
+            }
           >
-            Close
-          </button>
-          <button
-            className="btn btn-primary text-white btn-sm"
-            onClick={handleSubmit(onSubmit)}
-          >
-            Submit
+            {selectedId ? 'Update' : 'Submit'}
           </button>
         </div>
       </Modal>
