@@ -57,6 +57,7 @@ const Login = () => {
 
   const onSubmit = async (formData: SignIn) => {
     await login(formData);
+    localStorage.setItem('userId', user?.id || '');
   };
 
   return (

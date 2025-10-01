@@ -12,7 +12,6 @@ import submissionStore from '@/store/submissions.store';
 export default function RoleSelection() {
   const [selectedRole, setSelectedRole] = useState<string | null>(null);
   const { setRole, setUserId } = submissionStore();
-  const { getSummarySubmissions } = submissionStore();
   const { user, dataUser, error } = userStore();
   const navigate = useNavigate();
 
@@ -29,10 +28,6 @@ export default function RoleSelection() {
   useEffect(() => {
     dataUser();
   }, [dataUser]);
-
-  useEffect(() => {
-    getSummarySubmissions();
-  }, [getSummarySubmissions]);
 
   const handleNext = () => {
     localStorage.setItem('role', selectedRole ?? '');

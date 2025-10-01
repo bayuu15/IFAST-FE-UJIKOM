@@ -2,7 +2,6 @@ import AreaChart from '@/components/ui/areaChart';
 import dayjs from 'dayjs';
 import { Container1, Container2 } from '@/components/ui/container';
 import RecentSubmissions from '@/components/ui/recentSubmissions';
-import { formatRupiah } from '@/helpers/formatRupiah';
 import { BsPatchCheck } from 'react-icons/bs';
 import { CiStickyNote } from 'react-icons/ci';
 import { FaCheckCircle } from 'react-icons/fa';
@@ -13,7 +12,7 @@ import { RiDraftFill } from 'react-icons/ri';
 import submissionStore from '@/store/submissions.store';
 import { useEffect } from 'react';
 import userStore from '@/store/user.store';
-
+import { formatRupiah } from '@/helpers/formatRupiah';
 const Dashboard = () => {
   const { userList, allUser } = userStore();
   const screenWidth = window.innerWidth;
@@ -22,67 +21,72 @@ const Dashboard = () => {
   const {
     getAllSubmission,
     getSubmissionGroupedByDay,
-    getSummarySubmissions,
-    getTotalAmountSubmissions,
-    totalAmountApprovedSubmission,
-    totalAmountTentativeSubmission,
-    totalApprovedSubmissions,
-    totalPendingSubmissions,
-    totalRejectedSubmissions,
-    totalSubmissions,
     submissionList,
     submissionListGroupedByDay,
   } = submissionStore();
 
   useEffect(() => {
-    getSummarySubmissions();
-  }, [
-    getSummarySubmissions,
-    totalAmountApprovedSubmission,
-    totalAmountTentativeSubmission,
-    totalRejectedSubmissions,
-    totalApprovedSubmissions,
-    totalPendingSubmissions,
-    totalSubmissions,
-  ]);
+    getAllSubmission();
+    getSubmissionGroupedByDay();
 
-  useEffect(() => {
-    getAllSubmission('limit=3');
-    getSubmissionGroupedByDay('');
-    getTotalAmountSubmissions();
     allUser();
-  }, [
-    allUser,
-    getSubmissionGroupedByDay,
-    getAllSubmission,
-    getTotalAmountSubmissions,
-  ]);
+  }, [allUser, getSubmissionGroupedByDay, getAllSubmission]);
 
-  const summarySubmissions = {
-    title: 'Summary Submission',
-    items: [
-      {
-        title: 'Total Submission',
-        value: totalSubmissions,
-      },
-      { title: 'Approved Submission', value: totalApprovedSubmissions },
-      { title: 'Pending Submission', value: totalPendingSubmissions },
-      { title: 'Rejected Submission', value: totalRejectedSubmissions },
-    ],
-  };
-  const summaryCost = {
-    title: 'Summary Cost',
-    items: [
-      {
-        title: 'Approved Submission Cost',
-        value: formatRupiah(totalAmountApprovedSubmission),
-      },
-      {
-        title: 'Tentative Submission Cost',
-        value: formatRupiah(totalAmountTentativeSubmission),
-      },
-    ],
-  };
+  const totalAmountApprovedSubmissions = submissionList?.items
+    .filter((item) => item.status === 'APPROVED by ALL')
+    .reduce((acc, item) => acc + item.totalAmount, 0);
+
+  const totalTentativeAmount = submissionList?.items
+    .filter(
+      (item) => item.status != 'APPROVED by ALL' && item.status != 'DRAFT'
+    )
+    .reduce((acc, item) => acc + item.totalAmount, 0);
+
+  const totalSubmission = submissionList?.items.filter(
+    (item) => item.status != 'DRAFT'
+  ).length;
+
+  const totalPending = submissionList?.items.filter(
+    (item) => item.status === 'PENDING'
+  ).length;
+
+  const totalApproved = submissionList?.items.filter(
+    (item) => item.status === 'APPROVED by ALL'
+  ).length;
+
+  const totalRejected = submissionList?.items.filter((item) =>
+    item.status.match(/Rejected/i)
+  ).length;
+
+  const costSummary = [
+    {
+      title: 'Total Approved Submissions',
+      value: formatRupiah(totalAmountApprovedSubmissions || 0),
+    },
+    {
+      title: 'Total Tentative Submissions',
+      value: formatRupiah(totalTentativeAmount || 0),
+    },
+  ];
+
+  const summarySubmissions = [
+    {
+      title: 'Total Submissions',
+      value: totalSubmission,
+    },
+    {
+      title: 'Pending Submissions',
+      value: totalPending,
+    },
+    {
+      title: 'Approved Submissions',
+      value: totalApproved,
+    },
+    {
+      title: 'Rejected Submissions',
+      value: totalRejected,
+    },
+  ];
 
   return (
     <div
@@ -113,45 +117,45 @@ const Dashboard = () => {
         >
           <div className="flex flex-col" style={{ gap: screenHeight * 0.02 }}>
             <div className="stats shadow h-full flex flex-col sm:flex-row">
-              {summarySubmissions.items.map((item) => (
+              {summarySubmissions.map((item) => (
                 <Container2
                   className={
-                    item.title == 'Total Submission'
+                    item.title == 'Total Submissions'
                       ? 'bg-gradient-to-br from-cyan-500 via-cyan-400 to-cyan-100'
                       : 'bg-white'
                   }
                   title={item.title}
                   titleColor={
-                    item.title == 'Total Submission'
+                    item.title == 'Total Submissions'
                       ? 'text-white font-medium'
                       : 'text-black font-medium'
                   }
                   icon={
-                    item.title == 'Total Submission' ? (
+                    item.title == 'Total Submissions' ? (
                       <CiStickyNote />
-                    ) : item.title == 'Approved Submission' ? (
+                    ) : item.title == 'Approved Submissions' ? (
                       <BsPatchCheck />
-                    ) : item.title == 'Rejected Submission' ? (
+                    ) : item.title == 'Rejected Submissions' ? (
                       <MdError />
                     ) : (
                       <FaFileArrowUp />
                     )
                   }
                   iconColor={
-                    item.title == 'Total Submission'
+                    item.title == 'Total Submissions'
                       ? 'text-white stroke-2'
-                      : item.title == 'Approved Submission'
+                      : item.title == 'Approved Submissions'
                         ? 'text-green-600 text-2xl'
-                        : item.title == 'Rejected Submission'
+                        : item.title == 'Rejected Submissions'
                           ? 'text-red-600 text-2xl'
                           : 'text-yellow-500 text-2xl'
                   }
                   amountColor={
-                    item.title == 'Total Submission'
+                    item.title == 'Total Submissions'
                       ? 'text-white font-semibold text-xl'
-                      : item.title == 'Approved Submission'
+                      : item.title == 'Approved Submissions'
                         ? 'text-green-600 font-semibold text-xl'
-                        : item.title == 'Rejected Submission'
+                        : item.title == 'Rejected Submissions'
                           ? 'text-red-600 font-semibold text-xl'
                           : 'text-yellow-500 font-semibold text-xl'
                   }
@@ -159,13 +163,13 @@ const Dashboard = () => {
                 />
               ))}
             </div>
-            {summaryCost.items.map((item) => (
+            {costSummary.map((item) => (
               <Container1
                 className="w-full"
                 title={item.title}
                 titleClassName="text-black text-xs font-medium"
                 icon={
-                  item.title == 'Monthly Approved Submission Cost' ? (
+                  item.title == 'Total Approved Submissions' ? (
                     <FaCoins />
                   ) : (
                     <FaSpinner />
@@ -173,12 +177,12 @@ const Dashboard = () => {
                 }
                 amount={item.value}
                 amountClassName={
-                  item.title == 'Monthly Approved Submission Cost'
+                  item.title == 'Total Approved Submissions'
                     ? 'text-2xl text-green-600 font-semibold'
                     : 'text-2xl text-yellow-500 font-semibold'
                 }
                 iconColor={
-                  item.title == 'Monthly Approved Submission Cost'
+                  item.title == 'Total Approved Submissions'
                     ? 'text-green-600 text-2xl'
                     : 'text-yellow-500 text-2xl'
                 }
@@ -191,33 +195,36 @@ const Dashboard = () => {
               <IoMdNotificationsOutline className="text-2xl" />
             </div>
             <ul className="list shadow border-base-200">
-              {submissionList?.items.map((item) => (
-                <RecentSubmissions
-                  iconColor={
-                    item.status.match(/Approved/i)
-                      ? 'text-green-600'
-                      : item.status.match(/Rejected/i)
-                        ? 'text-red-600'
-                        : item.status == 'PENDING'
-                          ? 'text-yellow-500'
-                          : 'text-gray-500'
-                  }
-                  title={item.activity}
-                  icon={
-                    item.status.match(/Approved/i) ? (
-                      <FaCheckCircle />
-                    ) : item.status.match(/Rejected/i) ? (
-                      <MdError />
-                    ) : item.status == 'PENDING' ? (
-                      <FaFileArrowUp />
-                    ) : (
-                      <RiDraftFill />
-                    )
-                  }
-                  subtitle={item.status}
-                  date={dayjs(item.createdAt).format('DD-MMM-YYYY')}
-                />
-              ))}
+              {submissionList?.items.map(
+                (item, index) =>
+                  index < 3 && (
+                    <RecentSubmissions
+                      iconColor={
+                        item.status.match(/Approved/i)
+                          ? 'text-green-600'
+                          : item.status.match(/Rejected/i)
+                            ? 'text-red-600'
+                            : item.status == 'PENDING'
+                              ? 'text-yellow-500'
+                              : 'text-gray-500'
+                      }
+                      title={item.activity}
+                      icon={
+                        item.status.match(/Approved/i) ? (
+                          <FaCheckCircle />
+                        ) : item.status.match(/Rejected/i) ? (
+                          <MdError />
+                        ) : item.status == 'PENDING' ? (
+                          <FaFileArrowUp />
+                        ) : (
+                          <RiDraftFill />
+                        )
+                      }
+                      subtitle={item.status}
+                      date={dayjs(item.createdAt).format('DD-MMM-YYYY')}
+                    />
+                  )
+              )}
             </ul>
           </div>
         </div>
