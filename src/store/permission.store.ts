@@ -4,6 +4,7 @@ import {
   ListPermissionData,
   PermissionResponse,
 } from '@/restApi/permission.api';
+import Swal from 'sweetalert2';
 import { create } from 'zustand';
 
 type PermissionState = {
@@ -27,8 +28,13 @@ export const PermissionStore = create<PermissionState>((set) => ({
         isLoading: false,
       });
     } catch (error: any) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Oops...',
+        text: getErrorMessage(error, 'failed. Please try again.'),
+      });
       set({
-        error: getErrorMessage(error, 'bvalabal.'),
+        error: getErrorMessage(error, 'failed. Please try again.'),
         isLoading: false,
       });
     }

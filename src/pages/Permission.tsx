@@ -1,10 +1,16 @@
-// Import Icons
-import { LuFilter } from 'react-icons/lu';
-import { RiDeleteBin6Fill } from 'react-icons/ri';
-import { FaSearchPlus } from 'react-icons/fa';
-import { FaPen } from 'react-icons/fa';
-import { RiCloseLargeFill } from 'react-icons/ri';
-import { IoMdSearch } from 'react-icons/io';
+// Import React
+import { useEffect, useState } from 'react';
+
+// Import Store
+import rolesStore from '../store/roles.store';
+import { PermissionStore } from '@/store/permission.store';
+import rolePermissionStore from '@/store/rolePermission.store';
+
+// Import Api
+import { Role, RolePermission } from '@/restApi/utils/user';
+
+// Local Api
+import { permisssionList } from '@/store/dummyPermission.store';
 
 // Import Components
 import { Button } from '@/components/ui/button';
@@ -12,221 +18,239 @@ import Input from '@/components/ui/InputField';
 import Select from '@/components/ui/Select';
 import { Table, TableBody, TableHeader } from '@/components/ui/table';
 import Modal, { closeModal, openModal } from '@/components/ui/Modal';
+import Pagination from '@/components/ui/Pagination';
+import { Checklist } from '@/components/ui/checklist';
 import {
   Accordion,
   AccordionBody,
   AccordionGroup,
   AccordionHeader,
 } from '@/components/ui/accordion';
-import { Checklist } from '@/components/ui/checklist';
-import { DummyPermission } from '@/store/dummy.store';
-import rolesStore from '../store/roles.store';
 
-// import api
-import { PermissionStore } from '@/store/permission.store';
-import { useEffect, useState } from 'react';
-import { Role } from '@/restApi/utils/user';
+// Import Icons
+import { LuFilter } from 'react-icons/lu';
+import { RiDeleteBin6Fill } from 'react-icons/ri';
+import { FaSearchPlus } from 'react-icons/fa';
+import { FaPen } from 'react-icons/fa';
+import { RiCloseLargeFill } from 'react-icons/ri';
+import { IoMdSearch } from 'react-icons/io';
+import { MdOutlineAdd } from 'react-icons/md';
 
-// array data
 const Permission = () => {
-  useEffect(() => {
-    const payload: string = `limit=${itemsPerPage}&page=${currentPage}&search=name:${search}`;
-    getAllPermission(payload);
-  }, []);
-
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [search, setSearch] = useState<string>('');
-
+  const [filter, setFilter] = useState<string>('');
   const { permissionList, getAllPermission } = PermissionStore();
-  const { roles } = rolesStore();
-  const type = [
-    {
-      label: 'Admin',
-      value: 'admin',
-    },
-    {
-      label: 'Direktor',
-      value: 'direktor',
-    },
-    {
-      label: 'manager',
-      value: 'mannager',
-    },
-  ];
-
-  // function
+  const { getAllRoles, roles } = rolesStore();
+  const { getAllRolePermission, rolePermission, deleteRolePermission } =
+    rolePermissionStore();
   const handleNewPermission = async () => {
     openModal('new-permission');
   };
+  const type =
+    roles?.items.map((role) => ({
+      label: role.code,
+      value: role.code,
+    })) ?? [];
 
-  const screenWidth = window.innerWidth;
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+  };
+  const handleItemsPerPageChange = (newItemsPerPage: number) => {
+    setItemsPerPage(newItemsPerPage);
+  };
+
+  useEffect(() => {
+    const payload: string = `limit=${itemsPerPage}&page=${currentPage}&search=name:${filter}${search}`;
+    getAllRolePermission(payload);
+    getAllPermission(payload);
+    getAllRoles();
+  }, [itemsPerPage, currentPage, search, filter]);
 
   return (
-    <>
-      <div className="w-full p-3">
-        <div className="w-full">
-          <h1 className="text-2xl font-bold">Permissions</h1>
-          <p className="text-sm">View and manage your Permissions</p>
+    <div className="flex flex-col w-full gap-3 p-3">
+      <div className="flex flex-col w-full h-full">
+        <h1 className="text-2xl font-bold">Permissions</h1>
+        <p className="text-sm">View and manage your Permissions</p>
+      </div>
+
+      <div className="flex flex-row w-full h-full justify-between max-sm:flex-wrap-reverse gap-3 bg-neutral shadow p-6">
+        <div className="select rounded-md bg-[#08ABCA] max-sm:w-40 w-50 h-13.5 flex">
+          <LuFilter className="h-12 mr-1 text-white text-2xl" />
+          <Select
+            data={type}
+            onChange={(e) => setFilter(e.target.value)}
+            placeholder="All Roles"
+            className="text-white p-5"
+          />
         </div>
-        <div
-          className="flex items-center justify-between mt-3 "
-          style={{ gap: screenWidth * 0.02 }}
-        >
-          <div className="select rounded-md bg-[#08ABCA] max-sm:w-30 xl:w-50 h-13 flex">
-            <LuFilter className="h-13 mr-1 text-white text-2xl max-sm:text-4xl" />
-            <Select
-              data={type}
-              placeholder="All Roles"
-              className="text-white"
+        <div className="flex flex-row w-fit h-full gap-3">
+          <div className="input h-13.5 xl:w-101">
+            <IoMdSearch className="text-2xl" />
+            <Input
+              type="search"
+              className="py-5 focus:outline-none"
+              placeholder="Search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <div className="flex" style={{ gap: screenWidth * 0.02 }}>
-            <div className="input h-13 xl:w-100">
-              <IoMdSearch className="text-2xl" />
-              <Input
-                type="search"
-                className="py-5 focus:outline-none"
-                placeholder="Search"
-              />
-            </div>
-            <Button
-              variant={'default'}
-              onClick={handleNewPermission}
-              className="btn bg-[#08ABCA] hover:bg-[#08ABCA] xl:w-43 h-13"
-            >
-              <p className="max-sm:text-xl xl:hidden">+</p>
-              <p className="max-sm:hidden">New Permissions</p>
-            </Button>
-          </div>
+          <Button
+            variant={'default'}
+            onClick={handleNewPermission}
+            className="btn bg-[#08ABCA] hover:bg-[#08ABCA] max-sm:w-13.5 xl:w-43 h-13.5"
+          >
+            <MdOutlineAdd className="xl:hidden" />
+            <p className="max-sm:hidden">New Permissions</p>
+          </Button>
         </div>
+      </div>
 
-        <div className="border-2 border-gray-200 bg-white rounded-2xl mt-3 max-sm:p-1 xl:p-10">
-          <Table className="table">
-            <TableHeader>
-              <th className="border-r-2 border-gray-200">No</th>
-              <th className="border-r-2 border-gray-200">Roles</th>
-              <th className="border-r-2 border-gray-200">Permissions</th>
-              <th>Actions</th>
-            </TableHeader>
-            {roles?.items.map((role: Role, index: number) => (
-              <TableBody>
-                <th className="w-1 text-center">{index}</th>
-                <th>{role.name}</th>
-                <th>
-                  <div className="flex flex-wrap gap-1">
-                    {permissionList?.items.map((permis) => (
-                      <p className="bg-blue-500 p-1 rounded text-white">
-                        {permis != null ? (
-                          <>
-                            {permis.name}
-                            <p>abc</p>
-                          </>
-                        ) : (
-                          <>
-                            <p>kosong</p>
-                          </>
-                        )}
-                      </p>
-                    ))}
-                  </div>
-                </th>
-                <th className="w-10">
-                  <div className="flex flex-wrap w-fit text-xl gap-5">
-                    <RiDeleteBin6Fill className="text-[#D22424]" />
-                    <FaSearchPlus className="text-[#0F718F]" />
-                    <FaPen className="text-[#0F718F]" />
-                  </div>
-                </th>
-              </TableBody>
-            ))}
-          </Table>
-          <Modal id="new-permission">
-            <div className="w-full h-full flex flex-col gap-2.5">
-              <div className="flex justify-end">
-                <RiCloseLargeFill
-                  onClick={() => closeModal('new-permission')}
+      <div className="flex flex-col w-full h-full bg-neutral shadow p-3">
+        <Table className="table">
+          <TableHeader>
+            <th className="border-r-2 border-gray-200">No</th>
+            <th className="border-r-2 border-gray-200">Roles</th>
+            <th className="border-r-2 border-gray-200">Permissions</th>
+            <th>Actions</th>
+          </TableHeader>
+          {rolePermission?.items === null ? (
+            <>
+              <p>None</p>
+            </>
+          ) : (
+            <>
+              {rolePermission?.items.map(
+                (role: RolePermission, index: number) => (
+                  <TableBody>
+                    <th className="w-1 text-center">{index + 1}</th>
+                    <th>{role.name}</th>
+                    <th>
+                      <div className="flex flex-wrap gap-1">
+                        {role.permission.map((a) => (
+                          <p className="bg-blue-500 p-1 rounded text-white">
+                            {a.permissions.name}
+                          </p>
+                        ))}
+                      </div>
+                    </th>
+                    <th className="w-15 max-sm:w-50">
+                      <div className="flex w-fit gap-5 max-sm:gap-1 text-xl">
+                        <RiDeleteBin6Fill
+                          className="text-[#D22424] w-fit"
+                          onClick={() => deleteRolePermission(role.id)}
+                        />
+                        <FaSearchPlus className="text-[#0F718F] w-fit" />
+                        <FaPen className="text-[#0F718F] w-fit" />
+                      </div>
+                    </th>
+                  </TableBody>
+                )
+              )}
+            </>
+          )}
+        </Table>
+        <div className="flex justify-end mt-5">
+          <Pagination
+            totalItems={roles?.total_items ?? 0}
+            itemsPerPage={itemsPerPage}
+            currentPage={currentPage}
+            onPageChange={handlePageChange}
+            onItemsPerPageChange={handleItemsPerPageChange}
+          />
+        </div>
+      </div>
+
+      <div>
+        <Modal id="new-permission">
+          <div className="w-full h-full flex flex-col gap-2.5">
+            <div className="flex justify-end">
+              <RiCloseLargeFill onClick={() => closeModal('new-permission')} />
+            </div>
+            <div className="flex items-center justify-between">
+              <div className="select rounded-md bg-[#08ABCA] w-40 h-12 flex px-3">
+                <LuFilter className="h-13 mr-1 text-white text-2xl" />
+                <Select
+                  data={type}
+                  placeholder="All Roles"
+                  className="p-5 text-white"
                 />
               </div>
-              <div
-                className="flex items-center justify-between"
-                style={{ gap: screenWidth * 0.03 }}
-              >
-                <div className="select rounded-md bg-[#08ABCA] w-40 h-12 flex px-3">
-                  <LuFilter className="h-13 mr-1 text-white text-2xl" />
-                  <Select
-                    data={type}
-                    placeholder="All Roles"
-                    className="p-5 text-white"
-                  />
-                </div>
-                <div className="flex gap-2.5">
-                  <p className="w-20">Check All</p>
-                  <input
-                    type="checkbox"
-                    className="toggle toggle-accent"
-                    // checked={}
-                  />
-                </div>
+              <div className="flex gap-2.5">
+                <p className="w-20">Check All</p>
+                <input
+                  type="checkbox"
+                  className="toggle toggle-accent"
+                  // checked={}
+                />
               </div>
-              <AccordionGroup>
-                {DummyPermission.map((dashboard) => (
-                  <>
-                    <Accordion>
-                      <AccordionHeader>
-                        <p>Dashboard Page</p>
-                        <div className="flex gap-2.5 items-center">
-                          <input
-                            type="checkbox"
-                            className="toggle toggle-accent z-1"
-                            // checked={}
-                          />
-                          <p className="font-normal">Check All</p>
-                        </div>
-                      </AccordionHeader>
-                      <AccordionBody>
-                        {dashboard.content.map((abc) => (
-                          <div className="flex flex-col gap-5">
-                            <p>Sub-Page Access</p>
-                            <div className="flex flex-wrap">
-                              {abc.subPageAccess.map((spa) => (
-                                <Checklist
-                                  placeholder={spa.name}
-                                  className="my-2"
-                                  // checked={}
-                                />
-                              ))}
-                            </div>
-                            <p>Data Access</p>
-                            <div className="flex flex-wrap">
-                              {abc.dataAccess.map((da) => (
-                                <Checklist
-                                  placeholder={da.name}
-                                  className="my-2"
-                                  // checked={}
-                                />
-                              ))}
+            </div>
+            <AccordionGroup>
+              {permisssionList.data.items.map((permis) => (
+                <Accordion>
+                  <AccordionHeader>
+                    <div className="flex flex-row gap-2.5 items-center">
+                      {permis.label}
+                      <input
+                        type="checkbox"
+                        className="toggle toggle-accent z-2"
+                      />
+                      <p className="font-normal">Check All</p>
+                    </div>
+                  </AccordionHeader>
+                  <AccordionBody>
+                    <div className="flex flex-col">
+                      <h1>Sub-Page Access</h1>
+                      <div className="flex flex-wrap my-5">
+                        {permis.subPage?.map((subPage) => (
+                          <>
+                            <Checklist
+                              placeholder={subPage.label}
+                              checked={subPage.Read}
+                            />
+                          </>
+                        ))}
+                      </div>
+                      <h1>Data Access</h1>
+                      <div className="flex flex-wrap m-2.5 gap-5">
+                        {permis.subPage?.map((subPage) => (
+                          <div className="flex flex-col">
+                            <h1>{subPage.label}</h1>
+                            <div className="flex flex-row">
+                              <Checklist
+                                placeholder="Create"
+                                checked={subPage.Create}
+                              />
+                              <Checklist
+                                placeholder="Update"
+                                checked={subPage.Update}
+                              />
+                              <Checklist
+                                placeholder="Delete"
+                                checked={subPage.Delete}
+                              />
                             </div>
                           </div>
                         ))}
-                      </AccordionBody>
-                    </Accordion>
-                  </>
-                ))}
-              </AccordionGroup>
-              <div className="flex justify-end w-full">
-                <Button
-                  variant={'default'}
-                  className="btn bg-[#08ABCA] hover:bg-[#08ABCA] w-34.5 h-11"
-                >
-                  Submit
-                </Button>
-              </div>
+                      </div>
+                    </div>
+                  </AccordionBody>
+                </Accordion>
+              ))}
+            </AccordionGroup>
+            <div className="flex justify-end w-full">
+              <Button
+                variant={'default'}
+                className="btn bg-[#08ABCA] hover:bg-[#08ABCA] w-34.5 h-11"
+              >
+                Submit
+              </Button>
             </div>
-          </Modal>
-        </div>
+          </div>
+        </Modal>
       </div>
-    </>
+    </div>
   );
 };
 

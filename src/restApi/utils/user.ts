@@ -29,6 +29,30 @@ export interface Hirarky {
   levels: HirarkyLevel[];
 }
 
+export interface RolePermission {
+  id: string;
+  name: string;
+  code: string;
+  description: string | null;
+  createdAt: string;
+  permission: permission[];
+}
+
+export interface permission {
+  id: string;
+  role_id: string;
+  permission_id: string;
+  createdAt: string;
+  permissions: permissions;
+}
+
+export interface permissions {
+  id: string;
+  name: string;
+  description: string;
+  created_at: string;
+}
+
 export interface Permission {
   id: string;
   name: string;

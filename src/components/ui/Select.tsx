@@ -27,7 +27,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
           defaultValue={defaultValue ?? ''}
           {...rest}
         >
-          <option value="" disabled className="text-gray-500">
+          <option value="" className="text-gray-500">
             {placeholder}
           </option>
           {data?.map((item: Option) => (
