@@ -75,8 +75,8 @@ const Permission = () => {
         <p className="text-sm">View and manage your Permissions</p>
       </div>
 
-      <div className="flex flex-row w-full h-full justify-between max-sm:flex-wrap-reverse gap-3 bg-neutral shadow p-6">
-        <div className="select rounded-md bg-[#08ABCA] max-sm:w-40 w-50 h-13.5 flex">
+      <div className="flex flex-row w-full h-full justify-between max-sm:flex-wrap-reverse gap-3 bg-neutral shadow p-3">
+        <div className="select rounded-md bg-[#08ABCA] w-50 h-13.5 flex">
           <LuFilter className="h-12 mr-1 text-white text-2xl" />
           <Select
             data={type}
@@ -107,13 +107,15 @@ const Permission = () => {
         </div>
       </div>
 
-      <div className="flex flex-col w-full h-full bg-neutral shadow p-3">
-        <Table className="table">
+      <div className="flex flex-col w-full h-full bg-neutral shadow">
+        <Table className="table w-full">
           <TableHeader>
             <th className="border-r-2 border-gray-200">No</th>
             <th className="border-r-2 border-gray-200">Roles</th>
             <th className="border-r-2 border-gray-200">Permissions</th>
-            <th>Actions</th>
+            <th>
+              <p className="max-sm:hidden">Actions</p>
+            </th>
           </TableHeader>
           {rolePermission?.items === null ? (
             <>
@@ -123,8 +125,8 @@ const Permission = () => {
             <>
               {rolePermission?.items.map(
                 (role: RolePermission, index: number) => (
-                  <TableBody>
-                    <th className="w-1 text-center">{index + 1}</th>
+                  <TableBody className="max-sm:border-b-2 max-sm:border-base-300/50">
+                    <th className="w-[1px] text-center">{index + 1}</th>
                     <th>{role.name}</th>
                     <th>
                       <div className="flex flex-wrap gap-1">
@@ -136,7 +138,7 @@ const Permission = () => {
                       </div>
                     </th>
                     <th className="w-15 max-sm:w-50">
-                      <div className="flex w-fit gap-5 max-sm:gap-1 text-xl">
+                      <div className="flex max-sm:flex-col w-fit m-3 gap-6 text-xl">
                         <RiDeleteBin6Fill
                           className="text-[#D22424] w-fit"
                           onClick={() => deleteRolePermission(role.id)}
@@ -151,7 +153,7 @@ const Permission = () => {
             </>
           )}
         </Table>
-        <div className="flex justify-end mt-5">
+        <div className="flex justify-end m-5">
           <Pagination
             totalItems={roles?.total_items ?? 0}
             itemsPerPage={itemsPerPage}
@@ -169,7 +171,7 @@ const Permission = () => {
               <RiCloseLargeFill onClick={() => closeModal('new-permission')} />
             </div>
             <div className="flex items-center justify-between">
-              <div className="select rounded-md bg-[#08ABCA] w-40 h-12 flex px-3">
+              <div className="select rounded-md bg-[#08ABCA] w-40 max-sm:w-36 h-13 flex px-3">
                 <LuFilter className="h-13 mr-1 text-white text-2xl" />
                 <Select
                   data={type}
@@ -191,48 +193,62 @@ const Permission = () => {
                 <Accordion>
                   <AccordionHeader>
                     <div className="flex flex-row gap-2.5 items-center">
-                      {permis.label}
+                      <h1 className="max-sm:text-2xl">{permis.label}</h1>
                       <input
                         type="checkbox"
                         className="toggle toggle-accent z-2"
                       />
-                      <p className="font-normal">Check All</p>
+                      <p className="font-normal max-sm:hidden">Check All</p>
                     </div>
                   </AccordionHeader>
                   <AccordionBody>
-                    <div className="flex flex-col">
-                      <h1>Sub-Page Access</h1>
-                      <div className="flex flex-wrap my-5">
-                        {permis.subPage?.map((subPage) => (
-                          <>
-                            <Checklist
-                              placeholder={subPage.label}
-                              checked={subPage.Read}
-                            />
-                          </>
-                        ))}
+                    <div className="flex flex-col gap-5">
+                      <div className="flex flex-col">
+                        <h2 className="max-sm:text-xl font-medium">
+                          Sub-Page Access
+                        </h2>
+                        <div className="flex flex-wrap ">
+                          {permis.subPage?.map((subPage) => (
+                            <>
+                              <Checklist
+                                placeholder={subPage.label}
+                                checked={subPage.Read}
+                                className="m-2"
+                              />
+                            </>
+                          ))}
+                        </div>
                       </div>
-                      <h1>Data Access</h1>
-                      <div className="flex flex-wrap m-2.5 gap-5">
-                        {permis.subPage?.map((subPage) => (
-                          <div className="flex flex-col">
-                            <h1>{subPage.label}</h1>
-                            <div className="flex flex-row">
-                              <Checklist
-                                placeholder="Create"
-                                checked={subPage.Create}
-                              />
-                              <Checklist
-                                placeholder="Update"
-                                checked={subPage.Update}
-                              />
-                              <Checklist
-                                placeholder="Delete"
-                                checked={subPage.Delete}
-                              />
+                      <div className="flex flex-col">
+                        <h2 className="max-sm:text-xl font-medium">
+                          Data Access
+                        </h2>
+                        <div className="flex flex-wrap">
+                          {permis.subPage?.map((subPage) => (
+                            <div className="flex flex-col m-2">
+                              <h3 className="max-sm:text-lg">
+                                {subPage.label}
+                              </h3>
+                              <div className="flex flex-wrap">
+                                <Checklist
+                                  placeholder="Create"
+                                  checked={subPage.Create}
+                                  className="m-2"
+                                />
+                                <Checklist
+                                  placeholder="Update"
+                                  checked={subPage.Update}
+                                  className="m-2"
+                                />
+                                <Checklist
+                                  placeholder="Delete"
+                                  checked={subPage.Delete}
+                                  className="m-2"
+                                />
+                              </div>
                             </div>
-                          </div>
-                        ))}
+                          ))}
+                        </div>
                       </div>
                     </div>
                   </AccordionBody>

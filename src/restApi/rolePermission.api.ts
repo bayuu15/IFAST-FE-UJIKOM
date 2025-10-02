@@ -20,10 +20,7 @@ export const getRolePermisssion = async (
   payload?: string
 ): Promise<RolePermissionResponse> => {
   const response = await apiClient.get<RolePermissionResponse>(
-    `/api/v1/role-permission/show-all?${payload}`,
-    {
-      headers: { 'ngrok-skip-browser-warning': 'true' },
-    }
+    `/api/v1/role-permission/show-all?${payload}`
   );
   return response.data;
 };
@@ -32,10 +29,7 @@ export const deleteRolePermisssion = async (
   id: string
 ): Promise<RolePermissionResponse> => {
   const response = await apiClient.delete<RolePermissionResponse>(
-    `/api/v1/role-permission/delete/id?${id}`,
-    {
-      headers: { 'ngrok-skip-browser-warning': 'true' },
-    }
+    `/api/v1/role-permission/delete/id?${id}`
   );
   return response.data;
 };

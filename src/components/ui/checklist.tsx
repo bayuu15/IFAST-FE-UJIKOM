@@ -25,7 +25,7 @@ export const Checklist: React.FC<checklistProps> = ({
         onChange={onChange}
         onClick={onClick}
       />
-      <p className="mx-2 rounded-lg peer-checked:bg-cyan-100 peer-checked:font-semibold select-none">
+      <p className="mx-2 rounded-lg peer-checked:bg-cyan-100 peer-checked:font-semibold select-none max-sm:text-base">
         {placeholder}
       </p>
     </label>
