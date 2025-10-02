@@ -8,11 +8,11 @@ import { FaCheckCircle } from 'react-icons/fa';
 import { FaCoins, FaFileArrowUp, FaSpinner } from 'react-icons/fa6';
 import { IoMdNotificationsOutline } from 'react-icons/io';
 import { MdError } from 'react-icons/md';
-import { RiDraftFill } from 'react-icons/ri';
 import submissionStore from '@/store/submissions.store';
 import { useEffect } from 'react';
 import userStore from '@/store/user.store';
 import { formatRupiah } from '@/helpers/formatRupiah';
+import { GoIssueDraft } from 'react-icons/go';
 const Dashboard = () => {
   const { userList, allUser } = userStore();
   const screenWidth = window.innerWidth;
@@ -23,6 +23,8 @@ const Dashboard = () => {
     getSubmissionGroupedByDay,
     submissionList,
     submissionListGroupedByDay,
+    role,
+    userId,
   } = submissionStore();
 
   useEffect(() => {
@@ -30,7 +32,7 @@ const Dashboard = () => {
     getSubmissionGroupedByDay();
 
     allUser();
-  }, [allUser, getSubmissionGroupedByDay, getAllSubmission]);
+  }, [allUser, getSubmissionGroupedByDay, getAllSubmission, userId, role]);
 
   const totalAmountApprovedSubmissions = submissionList?.items
     .filter((item) => item.status === 'APPROVED by ALL')
@@ -43,19 +45,21 @@ const Dashboard = () => {
     .reduce((acc, item) => acc + item.totalAmount, 0);
 
   const totalSubmission = submissionList?.items.filter(
-    (item) => item.status != 'DRAFT'
+    (item) => item.status != 'DRAFT' && item.userId === userId
   ).length;
 
   const totalPending = submissionList?.items.filter(
-    (item) => item.status === 'PENDING'
+    (item) => item.status.match(/PENDING/i) && item.userId === userId
   ).length;
 
   const totalApproved = submissionList?.items.filter(
-    (item) => item.status === 'APPROVED by ALL'
+    (item) => item.status === 'APPROVED by ALL' && item.userId === userId
   ).length;
 
-  const totalRejected = submissionList?.items.filter((item) =>
-    item.status.match(/Rejected/i)
+  const totalRejected = submissionList?.items.filter(
+    (item) =>
+      item.status.match(/Rejected/i) &&
+      item.userId === localStorage.getItem('userId')
   ).length;
 
   const costSummary = [
@@ -200,24 +204,24 @@ const Dashboard = () => {
                   index < 3 && (
                     <RecentSubmissions
                       iconColor={
-                        item.status.match(/Approved/i)
+                        item.status.match(/APPROVED/i)
                           ? 'text-green-600'
-                          : item.status.match(/Rejected/i)
+                          : item.status.match(/REJECTED by/i)
                             ? 'text-red-600'
-                            : item.status == 'PENDING'
+                            : item.status.match(/PENDING by/i)
                               ? 'text-yellow-500'
                               : 'text-gray-500'
                       }
                       title={item.activity}
                       icon={
-                        item.status.match(/Approved/i) ? (
+                        item.status.match(/APPROVED /i) ? (
                           <FaCheckCircle />
-                        ) : item.status.match(/Rejected/i) ? (
+                        ) : item.status.match(/REJECTED by/i) ? (
                           <MdError />
-                        ) : item.status == 'PENDING' ? (
+                        ) : item.status.match(/PENDING by/i) ? (
                           <FaFileArrowUp />
                         ) : (
-                          <RiDraftFill />
+                          <GoIssueDraft />
                         )
                       }
                       subtitle={item.status}

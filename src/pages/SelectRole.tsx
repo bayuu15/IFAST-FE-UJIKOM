@@ -35,6 +35,11 @@ export default function RoleSelection() {
     setRole(selectedRole ?? '');
     setUserId(user?.id ?? '');
     navigate(listed.dashboard);
+    console.log(
+      'id and role stored. These are your role and user:',
+      user?.id,
+      selectedRole
+    );
   };
 
   return (

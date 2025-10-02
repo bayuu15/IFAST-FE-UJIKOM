@@ -14,10 +14,11 @@ import { useNavigate } from 'react-router-dom';
 import { listed } from '@/constant/listed';
 import dayjs from 'dayjs';
 import { deleteSubmissions } from '@/restApi/submission.api';
+import userStore from '@/store/user.store';
 
 const SubmissionsList = () => {
-  const { submissionList, getAllSubmission } = submissionStore();
-
+  const { submissionList, getAllSubmission, role, userId } = submissionStore();
+  const { allUser, userList } = userStore();
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [search, setSearch] = useState<string>('');
   const [startDate, setStartDate] = useState<string>(
@@ -28,26 +29,26 @@ const SubmissionsList = () => {
   );
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [triger, setTriger] = useState<boolean>(false);
-  const [data, setData] = useState<submissionType[]>([]);
 
   const navigate = useNavigate();
 
   useEffect(() => {
     const payload: string = `limit=${itemsPerPage}&page=${currentPage}&search=activity:${search}&gte=createdAt:${startDate}&lte=createdAt:${endDate}`;
     getAllSubmission(payload);
-    const data = submissionList?.items.filter(
-      (item) => item.type.code === 'F5'
-    );
-    setData(data || []);
   }, [
     itemsPerPage,
     currentPage,
     search,
     startDate,
     endDate,
-    triger,
     getAllSubmission,
+    role,
+    userId,
   ]);
+
+  useEffect(() => {
+    allUser();
+  }, [allUser, triger]);
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -126,6 +127,7 @@ const SubmissionsList = () => {
                 <tr>
                   <th className="w-10">No</th>
                   <th>Number</th>
+                  <th>Aplicant</th>
                   <th>Date</th>
                   <th>Total Amount</th>
                   <th>Last Status</th>
@@ -133,62 +135,73 @@ const SubmissionsList = () => {
                 </tr>
               </thead>
               <tbody>
-                {data.map((item: submissionType, i: number) => (
-                  <tr key={i}>
-                    <th>{i + 1}</th>
-                    <td>{item.number}</td>
-                    <td>{formatDateTime(item.date)}</td>
-                    <td>{formatRupiah(item.totalAmount)}</td>
-                    <td>
-                      {item.status === 'DRAFT' && (
-                        <button className="btn btn-xs btn-info btn-dash">
-                          {item.status}
-                        </button>
-                      )}
-                      {item.status !== 'DRAFT' && (
-                        <button
-                          className={`btn btn-xs btn-dash ${
-                            item?.approval[0]?.status === 'REJECT'
-                              ? 'btn-error'
-                              : 'btn-accent'
-                          }`}
-                        >{`${item?.approval[0]?.status} ${
-                          item.approval[0]?.status === 'APPROVED'
-                            ? ''
-                            : ` by ${item?.approval[0]?.requiredRole}`
-                        }`}</button>
-                      )}
-                    </td>
-                    <td>
-                      <div className="flex">
-                        <button
-                          className="btn btn-sm btn-ghost tooltip tooltip-info"
-                          data-tip="detail submission"
-                          onClick={() => handleDetail(item.id)}
-                        >
-                          <CiViewList />
-                        </button>
-                        <button
-                          className={`btn btn-sm btn-ghost tooltip tooltip-warning ${
-                            item.status !== 'DRAFT' ? 'btn-disabled' : ''
-                          }`}
-                          data-tip="edit"
-                        >
-                          <BsPencil />
-                        </button>
-                        <button
-                          className={`btn btn-sm btn-ghost tooltip tooltip-error ${
-                            item.status !== 'DRAFT' ? 'btn-disabled' : ''
-                          }`}
-                          onClick={() => handleDelete(item.id)}
-                          data-tip="delete"
-                        >
-                          <BsTrash />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                {submissionList?.items
+                  .filter(
+                    (item) => item.status != 'DRAFT' && item.type.code === 'F5'
+                  )
+                  .map((item: submissionType, i: number) => (
+                    <tr key={i}>
+                      <th>{i + 1}</th>
+                      <td>{item.number}</td>
+                      <td>
+                        {
+                          userList?.items.find(
+                            (user) => user.id === item.userId
+                          )?.fullName
+                        }
+                      </td>
+                      <td>{formatDateTime(item.date)}</td>
+                      <td>{formatRupiah(item.totalAmount)}</td>
+                      <td>
+                        {item.status === 'DRAFT' && (
+                          <button className="btn btn-xs btn-info btn-dash">
+                            {item.status}
+                          </button>
+                        )}
+                        {item.status !== 'DRAFT' && (
+                          <button
+                            className={`btn btn-xs btn-dash ${
+                              item?.approval[0]?.status === 'REJECT'
+                                ? 'btn-error'
+                                : 'btn-accent'
+                            }`}
+                          >{`${item?.approval[0]?.status} ${
+                            item.approval[0]?.status === 'APPROVED'
+                              ? ''
+                              : ` by ${item?.approval[0]?.requiredRole}`
+                          }`}</button>
+                        )}
+                      </td>
+                      <td>
+                        <div className="flex">
+                          <button
+                            className="btn btn-sm btn-ghost tooltip tooltip-info"
+                            data-tip="detail submission"
+                            onClick={() => handleDetail(item.id)}
+                          >
+                            <CiViewList />
+                          </button>
+                          <button
+                            className={`btn btn-sm btn-ghost tooltip tooltip-warning ${
+                              item.status !== 'DRAFT' ? 'btn-disabled' : ''
+                            }`}
+                            data-tip="edit"
+                          >
+                            <BsPencil />
+                          </button>
+                          <button
+                            className={`btn btn-sm btn-ghost tooltip tooltip-error ${
+                              item.status !== 'DRAFT' ? 'btn-disabled' : ''
+                            }`}
+                            onClick={() => handleDelete(item.id)}
+                            data-tip="delete"
+                          >
+                            <BsTrash />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
               </tbody>
             </table>
           </div>

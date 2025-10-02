@@ -55,10 +55,10 @@ const useAuthStore = create<AuthState>((set) => ({
       const refreshToken = localStorage.getItem('refresh') ?? '';
       const response: LoginResponse = await refreshTokenAPI(refreshToken);
       const { token } = response.data;
-      set({ token: token.access_token });
-
       sessionStorage.setItem('token', token.access_token);
       localStorage.setItem('refresh', token.refresh_token);
+      console.log('Token refreshed successfully');
+      set({ token: token.access_token });
 
       return token.access_token;
     } catch (error) {

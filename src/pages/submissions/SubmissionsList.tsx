@@ -20,6 +20,7 @@ import { useNavigate } from 'react-router-dom';
 import { listed } from '@/constant/listed';
 import dayjs from 'dayjs';
 import { deleteSubmissions } from '@/restApi/submission.api';
+import userStore from '@/store/user.store';
 
 interface type {
   label: string;
@@ -28,9 +29,16 @@ interface type {
 
 const SubmissionsList = () => {
   const { typeSubmission, getAllType } = typeStore();
+  const { userList, allUser } = userStore();
   const { projectList, getAllProject } = projectStore();
-  const { submissionList, getAllSubmission, createSubmission } =
-    submissionStore();
+  const {
+    submissionList,
+    getAllSubmission,
+    createSubmission,
+    updateSubmission,
+    getOneSubmission,
+    submissionData,
+  } = submissionStore();
 
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [search, setSearch] = useState<string>('');
@@ -45,13 +53,29 @@ const SubmissionsList = () => {
   const [dataType, setDataType] = useState<type[]>([]);
   const [selectedType, setSelectedType] = useState<string>('ALL');
   const [dataProject, setDataProject] = useState<type[]>([]);
+  const [selectedId, setSelectedId] = useState<string>('');
   const navigate = useNavigate();
 
   useEffect(() => {
-    const payload: string = `limit=${itemsPerPage}&page=${currentPage}&search=activity:${search}&gte=createdAt:${startDate}&lte=createdAt:${endDate}&${selectedType !== 'ALL' ? `&where=typeId:${selectedType}` : ''}`;
-    getAllType();
+    const payload: string = `limit=${itemsPerPage}&page=${currentPage}&search=activity:${search}&gte=date:${startDate}&lte=date:${endDate}&${selectedType !== 'ALL' ? `&where=typeId:${selectedType}` : ''}`;
     getAllSubmission(payload);
   }, [
+    triger,
+    getAllSubmission,
+    selectedType,
+    itemsPerPage,
+    currentPage,
+    search,
+    startDate,
+    endDate,
+  ]);
+
+  useEffect(() => {
+    getAllType();
+    allUser();
+  }, [
+    getAllType,
+    allUser,
     selectedType,
     itemsPerPage,
     currentPage,
@@ -59,7 +83,6 @@ const SubmissionsList = () => {
     startDate,
     endDate,
     triger,
-    getAllSubmission,
   ]);
 
   useEffect(() => {
@@ -95,12 +118,6 @@ const SubmissionsList = () => {
     setItemsPerPage(newItemsPerPage);
   };
 
-  const handleAddTriger = async () => {
-    const payload: string = `limit=50`;
-    await getAllProject(payload);
-    openModal('add-submission');
-  };
-
   const {
     register,
     handleSubmit,
@@ -117,12 +134,58 @@ const SubmissionsList = () => {
     resolver: yupResolver(addSubmissionShcema),
   });
 
+  useEffect(() => {
+    if (submissionData && selectedId) {
+      reset({
+        projectId: submissionData.projectId,
+        date: submissionData.date,
+        activity: submissionData.activity,
+        description: submissionData.description,
+        typeId: submissionData.typeId,
+      });
+    }
+  }, [submissionData, selectedId, reset]);
+
   const onSubmit: SubmitHandler<addSubmission> = async (value) => {
     const data = { ...value, status: 'DRAFT' };
     await createSubmission(data);
-    closeModal('add-submission');
-    reset();
     setTriger(!triger);
+    closeModal('submission');
+    reset();
+  };
+
+  const onEditSubmit: SubmitHandler<addSubmission> = async (value) => {
+    setTriger(!triger);
+    await updateSubmission(selectedId, value);
+    closeModal('submission');
+  };
+
+  const handleAddTriger = async () => {
+    setSelectedId('');
+    reset({
+      projectId: '',
+      date: '',
+      activity: '',
+      description: '',
+      typeId: '',
+    });
+    const payload: string = `limit=50`;
+    await getAllProject(payload);
+    openModal('submission');
+  };
+
+  const handleEditSubmission = async (id: string) => {
+    setSelectedId(id);
+    const payload: string = 'limit=50';
+    await getAllProject(payload);
+    await getOneSubmission(id);
+
+    openModal('submission');
+  };
+
+  const handleCloseModal = () => {
+    setTriger(!triger);
+    closeModal('submission');
   };
 
   const handleDetail = (id: string) => {
@@ -131,7 +194,7 @@ const SubmissionsList = () => {
 
   const handleDelete = async (id: string) => {
     await deleteSubmissions(id);
-    setTriger(!triger);
+    setTriger((prev) => !prev);
   };
 
   return (
@@ -210,6 +273,7 @@ const SubmissionsList = () => {
                 <tr>
                   <th className="w-10">No</th>
                   <th>Number</th>
+                  <th>Applicant</th>
                   <th>Date</th>
                   <th>Total Amount</th>
                   <th>Last Status</th>
@@ -222,15 +286,24 @@ const SubmissionsList = () => {
                     <tr key={i}>
                       <th>{i + 1}</th>
                       <td>{item.number}</td>
+                      <td>
+                        {
+                          userList?.items.find(
+                            (user) => user.id === item.userId
+                          )?.fullName
+                        }
+                      </td>
                       <td>{formatDateTime(item.date)}</td>
                       <td>{formatRupiah(item.totalAmount)}</td>
                       <td>
-                        {item.status === 'DRAFT' && (
+                        {' '}
+                        {item.status}
+                        {/*{item.status === 'DRAFT' && (
                           <button className="btn btn-xs btn-info btn-dash">
                             {item.status}
                           </button>
-                        )}
-                        {item.status !== 'DRAFT' && (
+                        )}*/}
+                        {/*{item.status !== 'DRAFT' && (
                           <button
                             className={`btn btn-xs btn-dash ${
                               item?.approval[0]?.status === 'REJECT'
@@ -242,7 +315,7 @@ const SubmissionsList = () => {
                               ? ''
                               : ` by ${item?.approval[0]?.requiredRole}`
                           }`}</button>
-                        )}
+                        )}*/}
                       </td>
                       <td>
                         <div className="flex">
@@ -254,6 +327,10 @@ const SubmissionsList = () => {
                             <CiViewList />
                           </button>
                           <button
+                            onClick={() => {
+                              handleEditSubmission(item.id);
+                              setSelectedType(item.type.code);
+                            }}
                             className={`btn btn-sm btn-ghost tooltip tooltip-warning ${
                               item.status !== 'DRAFT' ? 'btn-disabled' : ''
                             }`}
@@ -292,7 +369,7 @@ const SubmissionsList = () => {
       </div>
 
       {/* Modal */}
-      <Modal id="add-submission">
+      <Modal id="submission">
         <span className="text-lg font-bold">Submission</span>
         <div className="mt-3">
           <fieldset className="fieldset">
@@ -350,15 +427,17 @@ const SubmissionsList = () => {
         <div className="w-full flex justify-end gap-3 mt-5">
           <button
             className="btn btn-outline btn-sm"
-            onClick={() => closeModal('add-submission')}
+            onClick={() => handleCloseModal()}
           >
             Close
           </button>
           <button
             className="btn btn-primary text-white btn-sm"
-            onClick={handleSubmit(onSubmit)}
+            onClick={
+              selectedId ? handleSubmit(onEditSubmit) : handleSubmit(onSubmit)
+            }
           >
-            Submit
+            {selectedId ? 'Update' : 'Submit'}
           </button>
         </div>
       </Modal>

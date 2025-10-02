@@ -18,12 +18,13 @@ import { listed } from '@/constant/listed';
 import { AxiosError } from 'axios';
 import { groupBy } from 'lodash';
 import dayjs from 'dayjs';
+import { addSubmission } from '@/type/submission';
 
 interface AuthState {
   role: string;
   userId: string;
-  setRole: (role: string) => { role?: string };
-  setUserId: (userId: string) => { userId?: string };
+  setRole: (role: string) => void;
+  setUserId: (userId: string) => void;
   submissionList: submissionList | null;
   submissionListGroupedByDay: groupedSubmissionType[];
   submissionData: submissionType | null;
@@ -32,15 +33,15 @@ interface AuthState {
   getAllSubmission: (payload?: string) => Promise<void>;
   getOneSubmission: (id: string) => Promise<void>;
   getSubmissionGroupedByDay: () => Promise<void>;
-  updateSubmission: (id: string, data: any) => Promise<void>;
+  updateSubmission: (id: string, data: addSubmission) => Promise<void>;
   createSubmission: (data: createSubmission) => Promise<void>;
 }
 
 const submissionStore = create<AuthState>((set, get) => ({
   role: '',
   userId: '',
-  setRole: (role: string) => ({ role }),
-  setUserId: (userId: string) => ({ userId }),
+  setRole: (role) => set(() => ({ role })),
+  setUserId: (userId) => set(() => ({ userId })),
   submissionList: null,
   submissionListGroupedByDay: [],
   submissionData: null,
@@ -49,10 +50,38 @@ const submissionStore = create<AuthState>((set, get) => ({
 
   getAllSubmission: async (payload?: string) => {
     set({ isLoading: true, error: null });
+    const { role, userId } = get();
+
     try {
       const response: submissionResponse = await getAllSubmission(payload);
+      console.log(role, userId);
+      let data;
+      if (role === 'ADMIN') {
+        data = response.data.items.filter(
+          (item) => item.status !== 'DRAFT' && item.type.code === 'F5'
+        );
+        console.log('This because you are an admin:', data);
+      } else {
+        data = response.data.items.filter((item) => {
+          const isOwner = String(item.userId) === String(userId);
+          const userData = item.userId === userId;
+          if (isOwner) return true;
+          const userApproval = item.approval.find(
+            (a) => a.approverId === userId
+          );
+          if (!userApproval) return false;
+          const hasPendingBeforeMe = item.approval.some(
+            (a) => a.sequence < userApproval.sequence && a.status === 'PENDING'
+          );
+          return userData || !hasPendingBeforeMe;
+        });
+      }
+      const finalData = {
+        ...response.data,
+        items: data,
+      };
       set({
-        submissionList: response.data,
+        submissionList: finalData,
         isLoading: false,
       });
     } catch (error: any) {
@@ -149,10 +178,11 @@ const submissionStore = create<AuthState>((set, get) => ({
               (item) => item.status != 'DRAFT' || item.userId === userId
             );
       const groupedByDay = groupBy(filteredData, (item) => item.createdAt);
-      const finalData = Object.entries(groupedByDay).map(([day, items]) => ({
+      const groupedData = Object.entries(groupedByDay).map(([day, items]) => ({
         day,
         items: items,
       }));
+      const finalData = groupedData.reverse();
       set({
         submissionListGroupedByDay: finalData,
         isLoading: false,
