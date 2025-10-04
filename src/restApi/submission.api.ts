@@ -4,6 +4,7 @@ import {
   createSubmission,
   getOneSubmissionResponse,
   submissionResponse,
+  submissionResponseOneData,
   submissionType,
 } from './utils/submission';
 
@@ -18,8 +19,8 @@ export const getAllSubmission = async (
 
 export const createSubmissions = async (
   data: createSubmission
-): Promise<submissionResponse> => {
-  const response = await apiClient.post<submissionResponse>(
+): Promise<submissionResponseOneData> => {
+  const response = await apiClient.post<submissionResponseOneData>(
     `/api/v1/submission/create`,
     data
   );
@@ -56,7 +57,14 @@ export const submitSubmissions = async (
   );
   return response.data;
 };
-
+export const approveSubmissions = async (
+  id: string,
+  status: 'APPROVED' | 'REJECTED'
+) => {
+  return await apiClient.put(`/api/v1/approval/${id}`, {
+    status,
+  });
+};
 export const deleteSubmissions = async (id: string | undefined) => {
   await apiClient.delete(`/api/v1/submission/delete/${id}`);
 };

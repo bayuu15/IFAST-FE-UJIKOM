@@ -38,7 +38,9 @@ export default function RoleSelection() {
     console.log(
       'id and role stored. These are your role and user:',
       user?.id,
-      selectedRole
+      selectedRole,
+      dataUser?.name,
+      user?.email
     );
   };
 

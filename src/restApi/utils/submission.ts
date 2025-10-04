@@ -64,11 +64,18 @@ export interface submissionList {
   items: submissionType[];
 }
 
+export interface submissionResponseOneData {
+  status: boolean;
+  message: string;
+  data: submissionType;
+}
+
 export interface submissionResponse {
   status: boolean;
   message: string;
   data: submissionList;
 }
+
 export interface getOneSubmissionResponse {
   status: boolean;
   message: string;

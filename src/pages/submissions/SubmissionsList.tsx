@@ -21,6 +21,8 @@ import { listed } from '@/constant/listed';
 import dayjs from 'dayjs';
 import { deleteSubmissions } from '@/restApi/submission.api';
 import userStore from '@/store/user.store';
+import { IoMdClose } from 'react-icons/io';
+import { VscGitPullRequestDraft } from 'react-icons/vsc';
 
 interface type {
   label: string;
@@ -38,6 +40,15 @@ const SubmissionsList = () => {
     updateSubmission,
     getOneSubmission,
     submissionData,
+    approveSubmissions,
+    userId,
+    setOnlyMine,
+    onlyMine,
+    setOnlyNeedApproval,
+    onlyNeedApproval,
+    role,
+    showAllSubmissions,
+    setShowAllSubmissions,
   } = submissionStore();
 
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -197,6 +208,57 @@ const SubmissionsList = () => {
     setTriger((prev) => !prev);
   };
 
+  const handleApproved = async (id: string) => {
+    await approveSubmissions(id);
+    setTriger((prev) => !prev);
+    console.log('Approved');
+  };
+
+  const handleShowOnlyYours = async () => {
+    setShowAllSubmissions(false);
+    setOnlyMine(!onlyMine);
+    setOnlyNeedApproval(false);
+    setTriger((prev) => !prev);
+  };
+
+  const handleShowOnlyNeedApproval = async () => {
+    setShowAllSubmissions(false);
+    setOnlyNeedApproval(!onlyNeedApproval);
+    setOnlyMine(false);
+    setTriger((prev) => !prev);
+  };
+
+  const handleShowAll = async () => {
+    setShowAllSubmissions(!showAllSubmissions);
+    setOnlyMine(false);
+    setOnlyNeedApproval(false);
+    setTriger((prev) => !prev);
+  };
+
+  const filterOptions = [
+    {
+      label: 'ALL',
+      value: 'ALL',
+      handle: handleShowAll,
+      status: showAllSubmissions,
+      onClick: handleShowAll,
+    },
+    {
+      label: 'Only Yours',
+      value: 'ONLY YOURS',
+      handle: handleShowOnlyYours,
+      status: onlyMine,
+      onClick: handleShowOnlyYours,
+    },
+    {
+      label: 'Only Need Your Approval',
+      value: 'ONLY NEED YOUR APPROVAL',
+      handle: handleShowOnlyNeedApproval,
+      status: onlyNeedApproval,
+      onClick: handleShowOnlyNeedApproval,
+    },
+  ];
+
   return (
     <>
       <div className="w-full p-3">
@@ -206,10 +268,9 @@ const SubmissionsList = () => {
         </div>
 
         {/* Filter */}
-        <div className="mt-3 flex justify-between bg-base-100 p-3 rounded shadow">
-          <div className="flex gap-2">
+        <div className="mt-3 flex items-baseline justify-between content-baseline  bg-base-100 p-3 rounded shadow">
+          <div className="flex  items-center  justify-center gap-2">
             <fieldset className="fieldset">
-              <legend className="fieldset-legend">From</legend>
               <Input
                 type="date"
                 value={startDate}
@@ -219,8 +280,8 @@ const SubmissionsList = () => {
                 }
               />
             </fieldset>
+            <p> -</p>
             <fieldset className="fieldset">
-              <legend className="fieldset-legend">To</legend>
               <Input
                 type="date"
                 defaultValue={dayjs().format('YYYY-MM-DD')}
@@ -230,16 +291,53 @@ const SubmissionsList = () => {
                 }
               />
             </fieldset>
-            <fieldset className="fieldset">
-              <legend className="fieldset-legend">Type</legend>
-              <Select
-                data={dataType}
-                className="w-full"
-                placeholder="Type"
-                defaultValue="ALL"
-                onChange={(e) => setSelectedType(e.target.value)}
-              />
-            </fieldset>
+
+            <div className="dropdown dropdown-start w-max">
+              <div
+                tabIndex={0}
+                role="button"
+                className="btn m-1 w-max rounded-full bg-cyan-500 text-white font-bold"
+              >
+                <VscGitPullRequestDraft />
+              </div>
+              <ul
+                tabIndex={0}
+                className="dropdown-content menu bg-base-100 rounded-box z-1 w-max p-2 gap-4 shadow-sm"
+              >
+                {role != 'ADMIN' ? (
+                  <li>
+                    <p className="font-bold">Submission List</p>
+                  </li>
+                ) : null}
+                {role != 'ADMIN' ? (
+                  <div className="flex w-full gap-8 bg-gray-50 border-1 border-gray-200 p-2 rounded-field">
+                    {filterOptions.map((option) => (
+                      <button key={option.value}>
+                        <button
+                          className={`ease-in duration-300 hover:bg-cyan-100 w-full text-left p-2 rounded-full ${option.status === true ? 'bg-cyan-500 font-medium text-white' : ''}`}
+                          onClick={option.onClick}
+                        >
+                          {option.label}
+                        </button>
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+                <li className="w-full gap-2">
+                  <p className="font-bold">Select Type</p>
+                  <select
+                    className="w-full bg-white"
+                    onChange={(e) => setSelectedType(e.target.value)}
+                  >
+                    {dataType.map((type) => (
+                      <option key={type.label} value={type.value}>
+                        {type.label}
+                      </option>
+                    ))}
+                  </select>
+                </li>
+              </ul>
+            </div>
           </div>
           <div className="flex gap-2 items-end">
             <fieldset className="fieldset">
@@ -274,6 +372,7 @@ const SubmissionsList = () => {
                   <th className="w-10">No</th>
                   <th>Number</th>
                   <th>Applicant</th>
+                  <th>Project Name</th>
                   <th>Date</th>
                   <th>Total Amount</th>
                   <th>Last Status</th>
@@ -293,29 +392,36 @@ const SubmissionsList = () => {
                           )?.fullName
                         }
                       </td>
+                      <td>{item.activity}</td>
                       <td>{formatDateTime(item.date)}</td>
                       <td>{formatRupiah(item.totalAmount)}</td>
                       <td>
-                        {' '}
-                        {item.status}
-                        {/*{item.status === 'DRAFT' && (
-                          <button className="btn btn-xs btn-info btn-dash">
-                            {item.status}
-                          </button>
-                        )}*/}
-                        {/*{item.status !== 'DRAFT' && (
-                          <button
-                            className={`btn btn-xs btn-dash ${
-                              item?.approval[0]?.status === 'REJECT'
-                                ? 'btn-error'
-                                : 'btn-accent'
-                            }`}
-                          >{`${item?.approval[0]?.status} ${
-                            item.approval[0]?.status === 'APPROVED'
-                              ? ''
-                              : ` by ${item?.approval[0]?.requiredRole}`
-                          }`}</button>
-                        )}*/}
+                        <button
+                          disabled={role === 'ADMIN'}
+                          className={`{
+                            ${
+                              item.status.match(/APPROVED/i)
+                                ? 'btn btn-soft btn-success'
+                                : item.status.match(/REJECTED/i)
+                                  ? 'btn btn-soft btn-error'
+                                  : item.status.match(/PENDING/i)
+                                    ? 'btn btn-soft btn-warning'
+                                    : 'btn btn-soft btn-info'
+                            }
+                          }`}
+                          onClick={() => {
+                            const approvalId = item.approval.find(
+                              (appr) => appr.approverId === userId
+                            )?.id;
+
+                            console.log(approvalId);
+                            if (approvalId) {
+                              handleApproved(approvalId);
+                            }
+                          }}
+                        >
+                          {item.status}
+                        </button>
                       </td>
                       <td>
                         <div className="flex">
@@ -368,8 +474,13 @@ const SubmissionsList = () => {
         </div>
       </div>
 
-      {/* Modal */}
       <Modal id="submission">
+        <div
+          className="w-full flex justify-end text-2xl cursor-pointer"
+          onClick={() => handleCloseModal()}
+        >
+          <IoMdClose />
+        </div>
         <span className="text-lg font-bold">Submission</span>
         <div className="mt-3">
           <fieldset className="fieldset">
@@ -426,13 +537,7 @@ const SubmissionsList = () => {
         </div>
         <div className="w-full flex justify-end gap-3 mt-5">
           <button
-            className="btn btn-outline btn-sm"
-            onClick={() => handleCloseModal()}
-          >
-            Close
-          </button>
-          <button
-            className="btn btn-primary text-white btn-sm"
+            className="btn bg-cyan-500 p-4  text-white btn-sm"
             onClick={
               selectedId ? handleSubmit(onEditSubmit) : handleSubmit(onSubmit)
             }

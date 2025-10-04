@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import submissionStore from '../../store/submissions.store';
 import categorySubmissionStore from '../../store/categorySubmission.store';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { formatDateTime } from '@/helpers/formatDate';
 import { formatRupiah } from '@/helpers/formatRupiah';
 import { BsPencil, BsTrash } from 'react-icons/bs';
@@ -17,6 +17,8 @@ import { detailSubmission, submissionType } from '@/restApi/utils/submission';
 import Swal from 'sweetalert2';
 import { addSubmissionDetail } from '@/restApi/utils/submission';
 import { submitSubmissions } from '@/restApi/submission.api';
+import { IoIosArrowBack } from 'react-icons/io';
+import { listed } from '@/constant/listed';
 
 interface type {
   label: string;
@@ -24,6 +26,7 @@ interface type {
 }
 
 const SubmissionDetail = () => {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { submissionData, getOneSubmission } = submissionStore();
   const { category, getAllCategorySubmission } = categorySubmissionStore();
@@ -92,8 +95,9 @@ const SubmissionDetail = () => {
         status: 'PENDING',
       };
       await submitSubmissions(id ?? '', data);
+      navigate(listed.dashboard);
+      setTriger(!triger);
     }
-    setTriger(!triger);
   };
 
   const trigersubmission = () => {
@@ -112,6 +116,10 @@ const SubmissionDetail = () => {
     });
   };
 
+  const handleBack = () => {
+    navigate('/submission-list', { replace: true });
+  };
+
   return (
     <div className="w-full p-3">
       <div className="w-full">
@@ -119,6 +127,14 @@ const SubmissionDetail = () => {
           Detail Submission number {submissionData?.number}
         </p>
         <p className="text-sm">View and Manage Details Submission</p>
+      </div>
+      <div className="w-full m-2">
+        <button
+          className="bg-cyan-500 flex items-center pl-3 pr-3 pt-1 pb-1 gap-2 text-white rounded-sm cursor-pointer"
+          onClick={() => handleBack()}
+        >
+          <IoIosArrowBack /> Back
+        </button>
       </div>
       <div className="mt-3 flex flex-col sm:flex-row justify-start bg-neutral p-3 rounded shadow">
         <div className="w-full sm:w-1/2">
@@ -133,7 +149,7 @@ const SubmissionDetail = () => {
                 <tr>
                   <th>Date</th>
                   <td>:</td>
-                  <td>{formatDateTime(submissionData?.date)}</td>
+                  <td>{formatDateTime(submissionData?.date || '')}</td>
                 </tr>
                 <tr>
                   <th>Project Code</th>
@@ -214,7 +230,7 @@ const SubmissionDetail = () => {
                     <td>{i + 1}</td>
                     <td>{item.name}</td>
                     <td>{item.qty}</td>
-                    <td>{item.category.name}</td>
+                    <td>{item.name}</td>
                     <td>{formatRupiah(item.amount)}</td>
                     <td>
                       <img

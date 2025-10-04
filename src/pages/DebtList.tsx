@@ -136,9 +136,7 @@ const SubmissionsList = () => {
               </thead>
               <tbody>
                 {submissionList?.items
-                  .filter(
-                    (item) => item.status != 'DRAFT' && item.type.code === 'F5'
-                  )
+                  .filter((item) => item.type.code === 'F5')
                   .map((item: submissionType, i: number) => (
                     <tr key={i}>
                       <th>{i + 1}</th>
@@ -153,24 +151,20 @@ const SubmissionsList = () => {
                       <td>{formatDateTime(item.date)}</td>
                       <td>{formatRupiah(item.totalAmount)}</td>
                       <td>
-                        {item.status === 'DRAFT' && (
-                          <button className="btn btn-xs btn-info btn-dash">
-                            {item.status}
-                          </button>
-                        )}
-                        {item.status !== 'DRAFT' && (
-                          <button
-                            className={`btn btn-xs btn-dash ${
-                              item?.approval[0]?.status === 'REJECT'
+                        <button
+                          disabled={role === 'ADMIN'}
+                          className={`btn p-2 btn-soft ${
+                            item.status.match(/APPROVED/i)
+                              ? 'btn-success'
+                              : item.status.match(/REJECTED/i)
                                 ? 'btn-error'
-                                : 'btn-accent'
-                            }`}
-                          >{`${item?.approval[0]?.status} ${
-                            item.approval[0]?.status === 'APPROVED'
-                              ? ''
-                              : ` by ${item?.approval[0]?.requiredRole}`
-                          }`}</button>
-                        )}
+                                : item.status.match(/PENDING/i)
+                                  ? 'btn-warning'
+                                  : 'btn-info'
+                          }`}
+                        >
+                          {item.status}
+                        </button>
                       </td>
                       <td>
                         <div className="flex">
