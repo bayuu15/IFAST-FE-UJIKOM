@@ -8,7 +8,7 @@ import {
 } from './utils/user';
 
 export const getDataUser = async (): Promise<UserResponse> => {
-  const response = await apiClient.get<UserResponse>('/api/v1/user/show-me');
+  const response = await apiClient.get<UserResponse>('/api/v1/user/show-me', {headers: {'ngrok-skip-browser-warning' : 'true'}});
   return response.data;
 };
 

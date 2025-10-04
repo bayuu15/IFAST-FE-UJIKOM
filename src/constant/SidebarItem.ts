@@ -53,7 +53,7 @@ export const sidebarList = [
       },
       {
         label: "Permissions",
-        path: listed.submissionList,
+        path: listed.permissions,
         permission: ['permissions']
       },
       {
