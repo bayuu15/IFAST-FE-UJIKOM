@@ -9,6 +9,7 @@ export const listed = {
     history: "/history",
     user: "/user",
     roles: "/roles",
+    permissions: "/permissions",
     hirarky: "/hirarky",
   
   };

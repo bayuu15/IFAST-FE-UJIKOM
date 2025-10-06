@@ -1,5 +1,11 @@
-import {create} from 'zustand';
-import { loginAPI, LoginCredentials, LoginResponse, refreshTokenAPI, User } from '@/restApi/auth.api';
+import { create } from 'zustand';
+import {
+  loginAPI,
+  LoginCredentials,
+  LoginResponse,
+  refreshTokenAPI,
+  User,
+} from '@/restApi/auth.api';
 import getErrorMessage from '@/restApi/helper.api';
 
 interface AuthState {
@@ -25,10 +31,10 @@ const useAuthStore = create<AuthState>((set) => ({
       const { user, token } = response.data;
       set({
         user,
-        token : token.access_token,
+        token: token.access_token,
         isLoading: false,
       });
-      sessionStorage.setItem('token', token.access_token)
+      sessionStorage.setItem('token', token.access_token);
       localStorage.setItem('refresh', token.refresh_token);
     } catch (error: any) {
       set({
@@ -40,21 +46,21 @@ const useAuthStore = create<AuthState>((set) => ({
 
   logout: () => {
     set({ user: null, token: null, error: null, isLoading: false });
-    localStorage.removeItem('token');
+    localStorage.clear();
+    sessionStorage.clear();
   },
 
   refreshToken: async () => {
     try {
-      const refreshToken = localStorage.getItem('refresh') ?? ''
+      const refreshToken = localStorage.getItem('refresh') ?? '';
       const response: LoginResponse = await refreshTokenAPI(refreshToken);
       const { token } = response.data;
+      sessionStorage.setItem('token', token.access_token);
+      localStorage.setItem('refresh', token.refresh_token);
+      console.log('Token refreshed successfully');
       set({ token: token.access_token });
 
-      sessionStorage.setItem('token', token.access_token)
-      localStorage.setItem('refresh', token.refresh_token);
-
       return token.access_token;
-
     } catch (error) {
       set({ user: null, token: null });
       sessionStorage.removeItem('token');
