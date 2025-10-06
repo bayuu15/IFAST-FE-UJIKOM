@@ -1,6 +1,5 @@
-import Input from '@/components/ui/InputField';
 import Pagination from '@/components/ui/Pagination';
-import { Plus } from 'lucide-react';
+import { Lock, LockIcon, Plus, UserIcon, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import userStore from '../store/user.store';
 import divisionStore from '../store/division.store';
@@ -10,12 +9,16 @@ import Swal from 'sweetalert2';
 import { Hirarky, HirarkyLevel, Role, User } from '@/restApi/utils/user';
 import { BsPencil, BsPersonAdd, BsTrash } from 'react-icons/bs';
 import { VscTypeHierarchySub } from 'react-icons/vsc';
+import { IoMdSearch } from 'react-icons/io';
 import Modal, { closeModal, openModal } from '@/components/ui/Modal';
 import Select from '@/components/ui/Select';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { addUser } from '@/type/user';
 import { addUserShcema } from '@/schema/user';
+import { Button } from '@/components/ui/button';
+import { LuFilter } from 'react-icons/lu';
+import Input from '@/components/ui/InputField';
 
 interface type {
   label: string;
@@ -160,212 +163,191 @@ const UserPage = () => {
   };
 
   return (
-    <>
-      <div className="w-full p-3 overflow-x-hidden">
-        <div className="w-full">
-          <p className="text-2xl font-bold">Manage Users</p>
-          <p className="text-sm">View and Manage users</p>
-        </div>
-        <div className="mt-3 flex justify-end bg-neutral p-3 rounded shadow">
-          <div className="flex gap-2 items-end">
-            <fieldset className="fieldset">
-              <legend className="fieldset-legend">Cari</legend>
-              <Input
-                type="text"
-                placeholder="Search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </fieldset>
-            <button
-              className="btn btn-secondary mb-1"
-              onClick={() => getDivision()}
-            >
-              <Plus />
-              Add
-            </button>
+    <div className="flex flex-col w-full gap-3 p-3 overflow-x-hidden">
+      <div className="w-full">
+        <p className="text-2xl font-bold">User List</p>
+        <p className="text-sm">View and manage your submision list</p>
+      </div>
+      <div className="flex flex-row w-full h-full justify-end max-sm:flex-wrap-reverse gap-3">
+        <div className="flex flex-row w-fit h-full gap-3">
+          <div className="input h-13.5 xl:w-101">
+            <IoMdSearch className="text-2xl" />
+            <input
+              type="search"
+              className="py-5 focus:outline-none"
+              placeholder="Search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
           </div>
+          <Button
+            variant={'default'}
+            onClick={() => getDivision()}
+            className="btn bg-[#08ABCA] hover:bg-[#08ABCA] max-sm:w-13.5 xl:w-43 h-13.5"
+          >
+            <Plus />
+            <p className="max-sm:hidden mt-0.5">New User</p>
+          </Button>
         </div>
-        <div className="mt-3 flex w-full flex-col bg-neutral p-3 rounded shadow">
-          <div className="overflow-x-auto w-full">
-            <table className="table table-auto sm:table-fixed w-full">
-              <thead>
-                <tr>
-                  <th>No</th>
-                  <th>Full Name</th>
-                  <th>Email</th>
-                  <th>Whatsapp</th>
-                  <th>Role</th>
-                  <th>Hierarchy</th>
-                  <th>Devisi</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {userList?.items.map((item: User, index: number) => (
-                  <tr key={index}>
-                    <td>{index + 1}</td>
-                    <td>{item.fullName}</td>
-                    <td>{item.email}</td>
-                    <td>{item.phoneWA}</td>
-                    <td className="flex flex-wrap gap-1">
-                      {item.roles.map((role: Role, i: number) => (
-                        <div key={i} className="relative inline-block group">
-                          <span className="badge badge-accent">
-                            {role?.name}
-                          </span>
-                          <button
-                            className="btn btn-xs absolute top-0 right-0 hidden group-hover:block btn-error tooltip tooltip-error"
-                            data-tip="delete role"
-                            onClick={() => handleDeleteRole(item.id, role.id)}
-                          >
-                            <BsTrash />
-                          </button>
-                        </div>
-                      ))}
-                    </td>
-                    <td>
-                      <span>{item.hirarky?.name}</span>
-                    </td>
-                    <td>{item.division.name}</td>
-                    <td>
-                      <span
-                        className={`badge ${
-                          item.status ? 'badge-success' : 'badge-error'
-                        }`}
-                      >
-                        {item.status ? 'Aktif' : 'Suspend'}
-                      </span>
-                    </td>
-                    <td>
-                      <div className="flex">
+      </div>
+      <div className="border-5 border-neutral rounded-[20px] shadow-lg">
+        <div className="overflow-x-auto">
+          <table className="table bg-neutral overflow-x-auto">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>WhatsApp</th>
+                <th>Role</th>
+                <th>Hierarchy</th>
+                <th>Divisi</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {userList?.items.map((item: User, index: number) => (
+                <tr key={index}>
+                  <th>{index + 1}</th>
+                  <td>{item.fullName}</td>
+                  <td>{item.email}</td>
+                  <td>{item.phoneWA}</td>
+                  <td className="flex flex-wrap gap-1">
+                    {item.roles.map((role: Role, index: number) => (
+                      <div key={index} className="relative inline-block group">
+                        <span className="badge badge-accent">{role?.name}</span>
                         <button
-                          className="btn btn-sm btn-ghost tooltip tooltip-info"
-                          data-tip="add roles"
-                          onClick={() => getRoles(item.roles, item.id)}
-                        >
-                          <BsPersonAdd />
-                        </button>
-                        <button
-                          className="btn btn-sm btn-ghost tooltip tooltip-accent"
-                          data-tip="Hierarchy"
-                          onClick={() => getHirarky(item.hirarky, item.id)}
-                        >
-                          <VscTypeHierarchySub />
-                        </button>
-                        <button
-                          className="btn btn-sm btn-ghost tooltip tooltip-warning"
-                          data-tip="edit"
-                        >
-                          <BsPencil />
-                        </button>
-                        <button
-                          className="btn btn-sm btn-ghost tooltip tooltip-error"
-                          data-tip="delete"
+                          className="btn btn-xs absolute top-0 right-0 hidden group-hover:block btn-error tooltip tooltip-error"
+                          data-tip="delete role"
+                          onClick={() => handleDeleteRole(item.id, role.id)}
                         >
                           <BsTrash />
                         </button>
                       </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="w-full mt-5 flex justify-end">
-            <Pagination
-              totalItems={userList?.total_items ?? 0}
-              itemsPerPage={itemsPerPage}
-              currentPage={currentPage}
-              onPageChange={handlePageChange}
-              onItemsPerPageChange={handleItemsPerPageChange}
-            />
-          </div>
+                    ))}
+                  </td>
+                  <td>
+                    <span>{item.hirarky?.name}</span>
+                  </td>
+                  <td>{item.division.name}</td>
+                  <td>
+                    <span
+                      className={`badge ${
+                        item.status ? 'badge-success' : 'badge-error'
+                      }`}
+                    >
+                      {item.status ? 'Aktif' : 'Suspend'}
+                    </span>
+                  </td>
+                  <td>
+                    <div className="flex">
+                      <button
+                        className="btn btn-sm btn-ghost tooltip tooltip-info"
+                        data-tip="add roles"
+                        onClick={() => getRoles(item.roles, item.id)}
+                      >
+                        <BsPersonAdd />
+                      </button>
+                      <button
+                        className="btn btn-sm btn-ghost tooltip tooltip-accent"
+                        data-tip="Hierarchy"
+                        onClick={() => getHirarky(item.hirarky, item.id)}
+                      >
+                        <VscTypeHierarchySub />
+                      </button>
+                      <button
+                        className="btn btn-sm btn-ghost tooltip tooltip-warning"
+                        data-tip="edit"
+                      >
+                        <BsPencil />
+                      </button>
+                      <button
+                        className="btn btn-sm btn-ghost tooltip tooltip-error"
+                        data-tip="delete"
+                      >
+                        <BsTrash />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="w-full mt-5 flex justify-end">
+          <Pagination
+            totalItems={userList?.total_items ?? 0}
+            itemsPerPage={itemsPerPage}
+            currentPage={currentPage}
+            onPageChange={handlePageChange}
+            onItemsPerPageChange={handleItemsPerPageChange}
+          />
         </div>
       </div>
       <Modal id="add-user">
-        <span className="font-bold text-lg">Add User</span>
-        <form action="">
-          <fieldset className="fieldset">
-            <legend className="fieldset-legend">Full Name</legend>
-            <Input
-              type="text"
-              placeholder="John Due"
-              error={errors?.fullName}
-              {...register('fullName')}
-            />
-          </fieldset>
-          <fieldset className="fieldset">
-            <legend className="fieldset-legend">Email</legend>
-            <Input
-              type="email"
-              placeholder="user@example.com"
-              error={errors?.email}
-              {...register('email')}
-            />
-          </fieldset>
-          <fieldset className="fieldset">
-            <legend className="fieldset-legend">Phone Number (Whatsapp)</legend>
-            <Input
-              type="number"
-              placeholder="098765212765"
-              error={errors?.phoneWA}
-              {...register('phoneWA')}
-            />
-          </fieldset>
-          <fieldset className="fieldset">
-            <legend className="fieldset-legend">Employee ID Number</legend>
-            <Input
-              type="number"
-              placeholder="123123"
-              error={errors?.nik}
-              {...register('nik')}
-            />
-          </fieldset>
-          <fieldset className="fieldset">
-            <legend className="fieldset-legend">Password</legend>
-            <Input
-              type="text"
-              placeholder="123123"
-              error={errors?.password}
-              {...register('password')}
-            />
-          </fieldset>
-          <fieldset className="fieldset">
-            <legend className="fieldset-legend">Confirm Password</legend>
-            <Input
-              type="text"
-              placeholder="123123"
-              error={errors?.confirm_password}
-              {...register('confirm_password')}
-            />
-          </fieldset>
-          <fieldset className="fieldset">
-            <legend className="fieldset-legend">Division</legend>
-            <Select
-              data={Division}
-              className="w-full"
-              placeholder="Division"
-              error={errors?.divisionId}
-              {...register('divisionId')}
-            />
-          </fieldset>
-        </form>
-        <div className="w-full flex justify-end gap-3 mt-5">
-          <button
-            className="btn btn-outline btn-sm"
-            onClick={() => closeModal('add-user')}
-          >
-            Close
-          </button>
-          <button
-            className="btn btn-primary text-white btn-sm"
-            onClick={handleSubmit(onSubmit)}
-          >
-            Submit
-          </button>
-        </div>
+        <>
+          <div className="flex justify-end">
+            <X onClick={() => closeModal('add-user')}></X>
+          </div>
+          <div>
+            <h1 className="text-2xl font-semibold">New User</h1>
+            <div className="flex gap-10">
+              <div className="flex flex-col">
+                <fieldset className="fieldset">
+                  <legend className="fieldset-legend">Full Name</legend>
+                  <div className="input">
+                    <UserIcon />
+                    <input type="text" placeholder="Type here" />
+                  </div>
+                </fieldset>
+              </div>
+              <div className="flex flex-col">
+                <fieldset className="fieldset">
+                  <legend className="fieldset-legend">Divisions</legend>
+                  <div className="select bg-[#08ABCA] text-white">
+                    <LuFilter />
+                    <Select
+                      data={Division}
+                      className="w-full p-3"
+                      placeholder="Select Division"
+                      error={errors?.divisionId}
+                      {...register('divisionId')}
+                    />
+                  </div>
+                </fieldset>
+              </div>
+            </div>
+            <div className="flex flex-col">
+              <fieldset className="fieldset">
+                <legend className="fieldset-legend">Password</legend>
+                <label className="input validator">
+                  <LockIcon />
+                  <Input
+                    type="password"
+                    required
+                    placeholder="Password"
+                    min-length="8"
+                    pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+                    title="Must be more than 8 characters, including number, lowercase letter, uppercase letter"
+                  />
+                </label>
+                <p className="validator-hint hidden">
+                  Must be more than 8 characters, including
+                  <br />
+                  At least one number <br />
+                  At least one lowercase letter <br />
+                  At least one uppercase letter
+                </p>
+                <legend className="fieldset-legend">Repeat Password</legend>
+                <div className="input w-full">
+                  <Lock />
+                  <input type="password" placeholder="Type here" />
+                </div>
+              </fieldset>
+            </div>
+          </div>
+        </>
       </Modal>
 
       <Modal id="add-role" width="w-11/12 max-w-5xl">
@@ -497,7 +479,7 @@ const UserPage = () => {
           </button>
         </div>
       </Modal>
-    </>
+    </div>
   );
 };
 
