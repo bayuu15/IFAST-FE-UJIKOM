@@ -12,7 +12,6 @@ type PermissionState = {
   isLoading: boolean;
   error: string | null;
   getAllPermission: (payload: string) => Promise<void>;
-  // createPermission: (data: PermissionReq) => Promise<void>;
 };
 
 export const PermissionStore = create<PermissionState>((set) => ({
