@@ -1,4 +1,3 @@
-// src/restApi/bankaccount.api.ts
 import apiClient from './base.api';
 
 export interface BankAccount {
@@ -29,14 +28,4 @@ export const getBankAccounts = async (): Promise<BankAccountResponse> => {
     '/api/v1/bank/show-all'
   );
   return response.data; 
-};
-
-
-export const createBankAccount = async (data: {
-  name: string;
-  bankName: string;
-  number: string;
-}): Promise<any> => {
-  const response = await apiClient.post('/api/v1/bank/create', data);
-  return response.data;
 };
