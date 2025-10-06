@@ -8,6 +8,7 @@ export const listed = {
     accountability: "/Accountability",
     history: "/history",
     user: "/user",
+    bankaccount: "/bankaccount",
     roles: "/roles",
     permissions: "/permissions",
     hirarky: "/hirarky",

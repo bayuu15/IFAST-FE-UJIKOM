@@ -1,3 +1,4 @@
+// import path from "path";
 import { listed } from "./listed";
 
 export const sidebarList = [
@@ -50,6 +51,11 @@ export const sidebarList = [
         label: "Roles",
         path: listed.roles,
         permission: ['roles']
+      },
+      {
+        label: "Banks Account",
+        path: listed.bankaccount,
+        permission: ['bankaccount']
       },
       {
         label: "Permissions",
