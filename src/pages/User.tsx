@@ -1,5 +1,5 @@
 import Pagination from '@/components/ui/Pagination';
-import { Lock, LockIcon, Plus, UserIcon, X } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import userStore from '../store/user.store';
 import divisionStore from '../store/division.store';
@@ -17,7 +17,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { addUser } from '@/type/user';
 import { addUserShcema } from '@/schema/user';
 import { Button } from '@/components/ui/button';
-import { LuFilter } from 'react-icons/lu';
 import Input from '@/components/ui/InputField';
 
 interface type {
@@ -286,68 +285,87 @@ const UserPage = () => {
         </div>
       </div>
       <Modal id="add-user">
-        <>
-          <div className="flex justify-end">
-            <X onClick={() => closeModal('add-user')}></X>
-          </div>
-          <div>
-            <h1 className="text-2xl font-semibold">New User</h1>
-            <div className="flex gap-10">
-              <div className="flex flex-col">
-                <fieldset className="fieldset">
-                  <legend className="fieldset-legend">Full Name</legend>
-                  <div className="input">
-                    <UserIcon />
-                    <input type="text" placeholder="Type here" />
-                  </div>
-                </fieldset>
-              </div>
-              <div className="flex flex-col">
-                <fieldset className="fieldset">
-                  <legend className="fieldset-legend">Divisions</legend>
-                  <div className="select bg-[#08ABCA] text-white">
-                    <LuFilter />
-                    <Select
-                      data={Division}
-                      className="w-full p-3"
-                      placeholder="Select Division"
-                      error={errors?.divisionId}
-                      {...register('divisionId')}
-                    />
-                  </div>
-                </fieldset>
-              </div>
-            </div>
-            <div className="flex flex-col">
-              <fieldset className="fieldset">
-                <legend className="fieldset-legend">Password</legend>
-                <label className="input validator">
-                  <LockIcon />
-                  <Input
-                    type="password"
-                    required
-                    placeholder="Password"
-                    min-length="8"
-                    pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
-                    title="Must be more than 8 characters, including number, lowercase letter, uppercase letter"
-                  />
-                </label>
-                <p className="validator-hint hidden">
-                  Must be more than 8 characters, including
-                  <br />
-                  At least one number <br />
-                  At least one lowercase letter <br />
-                  At least one uppercase letter
-                </p>
-                <legend className="fieldset-legend">Repeat Password</legend>
-                <div className="input w-full">
-                  <Lock />
-                  <input type="password" placeholder="Type here" />
-                </div>
-              </fieldset>
-            </div>
-          </div>
-        </>
+        <span className="font-bold text-lg">Add User</span>
+        <form action="">
+          <fieldset className="fieldset">
+            <legend className="fieldset-legend">Full Name</legend>
+            <Input
+              type="text"
+              placeholder="John Due"
+              error={errors?.fullName}
+              {...register('fullName')}
+            />
+          </fieldset>
+          <fieldset className="fieldset">
+            <legend className="fieldset-legend">Email</legend>
+            <Input
+              type="email"
+              placeholder="user@example.com"
+              error={errors?.email}
+              {...register('email')}
+            />
+          </fieldset>
+          <fieldset className="fieldset">
+            <legend className="fieldset-legend">Phone Number (Whatsapp)</legend>
+            <Input
+              type="number"
+              placeholder="098765212765"
+              error={errors?.phoneWA}
+              {...register('phoneWA')}
+            />
+          </fieldset>
+          <fieldset className="fieldset">
+            <legend className="fieldset-legend">Employee ID Number</legend>
+            <Input
+              type="number"
+              placeholder="123123"
+              error={errors?.nik}
+              {...register('nik')}
+            />
+          </fieldset>
+          <fieldset className="fieldset">
+            <legend className="fieldset-legend">Password</legend>
+            <Input
+              type="text"
+              placeholder="123123"
+              error={errors?.password}
+              {...register('password')}
+            />
+          </fieldset>
+          <fieldset className="fieldset">
+            <legend className="fieldset-legend">Confirm Password</legend>
+            <Input
+              type="text"
+              placeholder="123123"
+              error={errors?.confirm_password}
+              {...register('confirm_password')}
+            />
+          </fieldset>
+          <fieldset className="fieldset">
+            <legend className="fieldset-legend">Division</legend>
+            <Select
+              data={Division}
+              className="w-full"
+              placeholder="Division"
+              error={errors?.divisionId}
+              {...register('divisionId')}
+            />
+          </fieldset>
+        </form>
+        <div className="w-full flex justify-end gap-3 mt-5">
+          <button
+            className="btn btn-outline btn-sm"
+            onClick={() => closeModal('add-user')}
+          >
+            Close
+          </button>
+          <button
+            className="btn btn-primary text-white btn-sm"
+            onClick={handleSubmit(onSubmit)}
+          >
+            Submit
+          </button>
+        </div>
       </Modal>
 
       <Modal id="add-role" width="w-11/12 max-w-5xl">

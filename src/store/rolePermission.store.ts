@@ -13,7 +13,6 @@ interface RolePermissionState {
   isLoading: boolean;
   error: string | null;
   getAllRolePermission: (payload?: string) => Promise<void>;
-  //   createHirarky: (data: HirarkyReq) => Promise<void>;
   deleteRolePermission: (id: string) => Promise<void>;
 }
 
