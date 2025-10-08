@@ -1,4 +1,4 @@
-import { listed } from "./listed";
+import { listed } from './listed';
 
 export const sidebarList = [
   {
@@ -13,68 +13,76 @@ export const sidebarList = [
     icon: '<GoTasklist />',
     subLabel: [
       {
-        label: "Submission List",
+        label: 'Submission List',
         path: listed.submissionList,
-        permission: ['submissionList']
+        permission: ['submissionList'],
       },
       {
-        label: "Debt List",
+        label: 'Debt List',
         path: listed.debtList,
-        permission: ['debtList']
+        permission: ['debtList'],
       },
       {
-        label: "Accountability",
+        label: 'Accountability',
         path: listed.accountability,
-        permission: ['accountability']
+        permission: ['accountability'],
       },
       {
-        label: "History",
+        label: 'History',
         path: listed.history,
-        permission: ['history']
+        permission: ['history'],
       },
-     
     ],
-    permission: ['submissionList', 'debtList', 'accountability', 'history']
+    permission: ['submissionList', 'debtList', 'accountability', 'history'],
   },
   {
     label: 'Settings',
     path: '',
-    icon: '<FaGear />',   
+    icon: '<FaGear />',
     subLabel: [
       {
-        label: "Users",
+        label: 'Users',
         path: listed.user,
-        permission: ['user']
+        permission: ['user'],
       },
       {
-        label: "Roles",
+        label: 'Roles',
         path: listed.roles,
-        permission: ['roles']
+        permission: ['roles'],
       },
       {
-        label: "Permissions",
-        path: listed.permissions,
-        permission: ['permissions']
+        label: 'Divisions',
+        path: listed.division,
+        permission: ['division'],
       },
       {
-        label: "Hierarchy",
+        label: 'Permissions',
+        path: listed.permission,
+        permission: ['permissions'],
+      },
+      {
+        label: 'Hierarchy',
         path: listed.hirarky,
-        permission: ['hirarky']
+        permission: ['hirarky'],
       },
       {
-        label: "Submission Setting",
+        label: 'Submission Setting',
         path: listed.submissionList,
-        permission: ['submissionSetting']
+        permission: ['submissionSetting'],
       },
       {
-        label: "Integrations",
+        label: 'Integrations',
         path: listed.submissionList,
-        permission: ['integrations']
+        permission: ['integrations'],
       },
-     
     ],
-    permission: ['user', 'roles', 'permissions', 'hirarky', 'submissionSetting', 'integrations']
+    permission: [
+      'user',
+      'roles',
+      'permissions',
+      'hirarky',
+      'submissionSetting',
+      'integrations',
+    ],
   },
- 
- 
 ];

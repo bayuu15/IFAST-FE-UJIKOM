@@ -1,5 +1,5 @@
 import Pagination from '@/components/ui/Pagination';
-import { Plus } from 'lucide-react';
+import { Plus, User2Icon, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import userStore from '../store/user.store';
 import divisionStore from '../store/division.store';
@@ -27,7 +27,9 @@ interface type {
 const UserPage = () => {
   const {
     userList,
+    user,
     allUser,
+    oneUser,
     error,
     createUser,
     addRoleUser,
@@ -67,6 +69,10 @@ const UserPage = () => {
   }, [division]);
 
   useEffect(() => {
+    user;
+  }, [user]);
+
+  useEffect(() => {
     const payload: string = `limit=${itemsPerPage}&page=${currentPage}&search=fullName:${search}`;
     allUser(payload);
   }, [itemsPerPage, currentPage, search, triger]);
@@ -82,6 +88,11 @@ const UserPage = () => {
   const getDivision = async () => {
     await getAll();
     openModal('add-user');
+  };
+
+  const getOneUser = async (id: string) => {
+    await oneUser(id);
+    openModal('edit-user');
   };
 
   const getRoles = async (roles: Role[], id: string) => {
@@ -258,6 +269,9 @@ const UserPage = () => {
                       <button
                         className="btn btn-sm btn-ghost tooltip tooltip-warning"
                         data-tip="edit"
+                        onClick={() => {
+                          getOneUser(item.id);
+                        }}
                       >
                         <BsPencil />
                       </button>
@@ -285,86 +299,218 @@ const UserPage = () => {
         </div>
       </div>
       <Modal id="add-user">
-        <span className="font-bold text-lg">Add User</span>
-        <form action="">
-          <fieldset className="fieldset">
-            <legend className="fieldset-legend">Full Name</legend>
-            <Input
-              type="text"
-              placeholder="John Due"
-              error={errors?.fullName}
-              {...register('fullName')}
-            />
-          </fieldset>
-          <fieldset className="fieldset">
-            <legend className="fieldset-legend">Email</legend>
-            <Input
-              type="email"
-              placeholder="user@example.com"
-              error={errors?.email}
-              {...register('email')}
-            />
-          </fieldset>
-          <fieldset className="fieldset">
-            <legend className="fieldset-legend">Phone Number (Whatsapp)</legend>
-            <Input
-              type="number"
-              placeholder="098765212765"
-              error={errors?.phoneWA}
-              {...register('phoneWA')}
-            />
-          </fieldset>
-          <fieldset className="fieldset">
-            <legend className="fieldset-legend">Employee ID Number</legend>
-            <Input
-              type="number"
-              placeholder="123123"
-              error={errors?.nik}
-              {...register('nik')}
-            />
-          </fieldset>
-          <fieldset className="fieldset">
-            <legend className="fieldset-legend">Password</legend>
-            <Input
-              type="text"
-              placeholder="123123"
-              error={errors?.password}
-              {...register('password')}
-            />
-          </fieldset>
-          <fieldset className="fieldset">
-            <legend className="fieldset-legend">Confirm Password</legend>
-            <Input
-              type="text"
-              placeholder="123123"
-              error={errors?.confirm_password}
-              {...register('confirm_password')}
-            />
-          </fieldset>
-          <fieldset className="fieldset">
-            <legend className="fieldset-legend">Division</legend>
-            <Select
-              data={Division}
-              className="w-full"
-              placeholder="Division"
-              error={errors?.divisionId}
-              {...register('divisionId')}
-            />
-          </fieldset>
-        </form>
-        <div className="w-full flex justify-end gap-3 mt-5">
-          <button
-            className="btn btn-outline btn-sm"
+        <div className="flex justify-end">
+          <X
+            className="btn btn-square btn-ghost"
             onClick={() => closeModal('add-user')}
           >
             Close
-          </button>
-          <button
-            className="btn btn-primary text-white btn-sm"
+          </X>
+        </div>
+        <h1 className="text-2xl font-semibold">New User</h1>
+        <div className="flex justify-between gap-1">
+          <fieldset className="fieldset w-full">
+            <legend className="fieldset-legend">Full Name</legend>
+            <div className="w-full">
+              <Input
+                icon="abc"
+                type="text"
+                placeholder="Full Name"
+                error={errors?.fullName}
+                {...register('fullName')}
+              />
+            </div>
+          </fieldset>
+          <fieldset className="fieldset">
+            <legend className="fieldset-legend">Division</legend>
+            <div>
+              <Select
+                data={Division}
+                className="select"
+                placeholder="Division"
+                error={errors?.divisionId}
+                {...register('divisionId')}
+              />
+            </div>
+          </fieldset>
+        </div>
+        <fieldset className="fieldset">
+          <legend className="fieldset-legend">Password</legend>
+          <div>
+            <Input
+              type="password"
+              placeholder="Password"
+              error={errors?.password}
+              {...register('password')}
+            />
+          </div>
+        </fieldset>
+        <fieldset className="fieldset">
+          <legend className="fieldset-legend">Repeat Password</legend>
+          <div>
+            <Input
+              type="password"
+              placeholder="Repeat Password"
+              error={errors?.confirm_password}
+              {...register('confirm_password')}
+            />
+          </div>
+        </fieldset>
+        <fieldset className="fieldset">
+          <legend className="fieldset-legend">Employee ID Number</legend>
+          <div>
+            <Input
+              type="number"
+              placeholder="Employee ID Number"
+              className="[&::-webkit-inner-spin-button]:appearance-none"
+              error={errors?.nik}
+              {...register('nik')}
+            />
+          </div>
+        </fieldset>
+        <div className="flex gap-1">
+          <fieldset className="fieldset">
+            <legend className="fieldset-legend">E-Mail</legend>
+            <div>
+              <Input
+                type="email"
+                placeholder="E-Mail"
+                error={errors?.email}
+                {...register('email')}
+              />
+            </div>
+          </fieldset>
+          <fieldset className="fieldset">
+            <legend className="fieldset-legend">WhatsApp Number</legend>
+            <div>
+              <Input
+                type="tel"
+                placeholder="Number"
+                className="[&::-webkit-inner-spin-button]:appearance-none"
+                error={errors?.phoneWA}
+                {...register('phoneWA')}
+              />
+            </div>
+          </fieldset>
+        </div>
+        <div className="flex justify-end mt-5">
+          <Button
+            variant={'default'}
+            className="btn bg-[#08ABCA] hover:bg-[#08ABCA] w-34.5 h-11"
             onClick={handleSubmit(onSubmit)}
           >
             Submit
-          </button>
+          </Button>
+        </div>
+      </Modal>
+
+      <Modal id="edit-user">
+        <div className="flex justify-end">
+          <X
+            className="btn btn-square btn-ghost"
+            onClick={() => closeModal('edit-user')}
+          >
+            Close
+          </X>
+        </div>
+        <h1 className="text-2xl font-semibold">Edit User</h1>
+        <div className="flex gap-1">
+          <fieldset className="fieldset">
+            <legend className="fieldset-legend">Full Name</legend>
+            <div>
+              <Input
+                type="text"
+                placeholder="Full Name"
+                // error={errors?.fullName}
+                {...register('fullName')}
+              />
+            </div>
+          </fieldset>
+          <fieldset className="fieldset">
+            <legend className="fieldset-legend">Division</legend>
+            <div>
+              <Select
+                data={Division}
+                className="select rounded-md"
+                placeholder="Division"
+                value={user?.divisionId}
+                // error={errors?.divisionId}
+                {...register('divisionId')}
+              />
+            </div>
+          </fieldset>
+        </div>
+        <fieldset className="fieldset">
+          <legend className="fieldset-legend">Password</legend>
+          <div>
+            <Input
+              type="password"
+              placeholder="Password"
+              // error={errors?.password}
+              // {...register('password')}
+            />
+          </div>
+        </fieldset>
+        <fieldset className="fieldset">
+          <legend className="fieldset-legend">Repeat Password</legend>
+          <div>
+            <Input
+              type="password"
+              placeholder="Repeat Password"
+              // error={errors?.confirm_password}
+              // {...register('confirm_password')}
+            />
+          </div>
+        </fieldset>
+        <fieldset className="fieldset">
+          <legend className="fieldset-legend">Employee ID Number</legend>
+          <div>
+            <Input
+              type="text"
+              placeholder="Employee ID Number"
+              value={user?.nik}
+              className="[&::-webkit-inner-spin-button]:appearance-none"
+              // error={errors?.nik}
+              {...register('nik')}
+            />
+          </div>
+        </fieldset>
+        <div className="flex gap-1">
+          <fieldset className="fieldset">
+            <legend className="fieldset-legend">E-Mail</legend>
+            <div>
+              <Input
+                type="email"
+                placeholder="Full Name"
+                value={user?.email}
+                // error={errors?.email}
+                {...register('email')}
+              />
+            </div>
+          </fieldset>
+          <fieldset className="fieldset">
+            <legend className="fieldset-legend">WhatsApp Number</legend>
+            <div>
+              <Input
+                type="number"
+                placeholder="Full Name"
+                value={user?.phoneWA}
+                className="[&::-webkit-inner-spin-button]:appearance-none"
+                // error={errors?.phoneWA}
+                {...register('phoneWA')}
+              />
+            </div>
+          </fieldset>
+        </div>
+        <div className="flex justify-end mt-5">
+          <Button
+            key={user?.id}
+            variant={'default'}
+            className="btn bg-[#08ABCA] hover:bg-[#08ABCA] w-34.5 h-11"
+            // onClick={handleSubmit(onEdit)}
+          >
+            Submit
+          </Button>
         </div>
       </Modal>
 
@@ -438,6 +584,7 @@ const UserPage = () => {
           </button>
         </div>
       </Modal>
+
       <Modal id="add-hirarky" width="w-11/12 max-w-5xl">
         <h3 className="font-bold text-lg">Hierarchy</h3>
         <div className="overflow-x-auto w-full mt-3">

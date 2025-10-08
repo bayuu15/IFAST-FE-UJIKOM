@@ -34,7 +34,7 @@ import { FaSearchPlus } from 'react-icons/fa';
 import { FaPen } from 'react-icons/fa';
 import { RiCloseLargeFill } from 'react-icons/ri';
 import { IoMdSearch } from 'react-icons/io';
-import { MdOutlineAdd } from 'react-icons/md';
+import { Plus } from 'lucide-react';
 
 const Permission = () => {
   const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -75,7 +75,7 @@ const Permission = () => {
         <p className="text-sm">View and manage your Permissions</p>
       </div>
 
-      <div className="flex flex-row w-full h-full justify-between max-sm:flex-wrap-reverse gap-3 bg-neutral shadow p-3">
+      <div className="flex flex-row w-full h-full justify-between max-sm:flex-wrap-reverse gap-3">
         <div className="select rounded-md bg-[#08ABCA] w-50 h-13.5 flex">
           <LuFilter className="h-12 mr-1 text-white text-2xl" />
           <Select
@@ -101,8 +101,8 @@ const Permission = () => {
             onClick={handleNewPermission}
             className="btn bg-[#08ABCA] hover:bg-[#08ABCA] max-sm:w-13.5 xl:w-43 h-13.5"
           >
-            <MdOutlineAdd className="xl:hidden" />
-            <p className="max-sm:hidden">New Permissions</p>
+            <Plus />
+            <p className="mt-0.5 max-sm:hidden">New Permissions</p>
           </Button>
         </div>
       </div>
