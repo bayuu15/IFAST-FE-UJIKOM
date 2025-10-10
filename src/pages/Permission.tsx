@@ -9,9 +9,6 @@ import rolePermissionStore from '@/store/rolePermission.store';
 // Import Api
 import { Role, RolePermission } from '@/restApi/utils/user';
 
-// Local Api
-import { permisssionList } from '@/store/dummyPermission.store';
-
 // Import Components
 import { Button } from '@/components/ui/button';
 import Input from '@/components/ui/InputField';
@@ -189,71 +186,50 @@ const Permission = () => {
               </div>
             </div>
             <AccordionGroup>
-              {permisssionList.data.items.map((permis) => (
-                <Accordion>
-                  <AccordionHeader>
-                    <div className="flex flex-row gap-2.5 items-center">
-                      <h1 className="max-sm:text-2xl">{permis.label}</h1>
-                      <input
-                        type="checkbox"
-                        className="toggle toggle-accent z-2"
-                      />
-                      <p className="font-normal max-sm:hidden">Check All</p>
-                    </div>
-                  </AccordionHeader>
-                  <AccordionBody>
-                    <div className="flex flex-col gap-5">
-                      <div className="flex flex-col">
-                        <h2 className="max-sm:text-xl font-medium">
-                          Sub-Page Access
-                        </h2>
-                        <div className="flex flex-wrap ">
-                          {permis.subPage?.map((subPage) => (
-                            <>
-                              <Checklist
-                                placeholder={subPage.label}
-                                checked={subPage.Read}
-                                className="m-2"
-                              />
-                            </>
-                          ))}
-                        </div>
+              <Accordion>
+                <AccordionHeader>
+                  <div className="flex flex-row gap-2.5 items-center">
+                    <h1 className="max-sm:text-2xl">Permission Label</h1>
+                    <input
+                      type="checkbox"
+                      className="toggle toggle-accent z-2"
+                    />
+                    <p className="font-normal max-sm:hidden">Check All</p>
+                  </div>
+                </AccordionHeader>
+                <AccordionBody>
+                  <div className="flex flex-col gap-5">
+                    <div className="flex flex-col">
+                      <h2 className="max-sm:text-xl font-medium">
+                        Sub-Page Access
+                      </h2>
+                      <div className="flex flex-wrap ">
+                        <>
+                          <Checklist
+                            placeholder={`subPage.label`}
+                            className="m-2"
+                          />
+                        </>
                       </div>
-                      <div className="flex flex-col">
-                        <h2 className="max-sm:text-xl font-medium">
-                          Data Access
-                        </h2>
-                        <div className="flex flex-wrap">
-                          {permis.subPage?.map((subPage) => (
-                            <div className="flex flex-col m-2">
-                              <h3 className="max-sm:text-lg">
-                                {subPage.label}
-                              </h3>
-                              <div className="flex flex-wrap">
-                                <Checklist
-                                  placeholder="Create"
-                                  checked={subPage.Create}
-                                  className="m-2"
-                                />
-                                <Checklist
-                                  placeholder="Update"
-                                  checked={subPage.Update}
-                                  className="m-2"
-                                />
-                                <Checklist
-                                  placeholder="Delete"
-                                  checked={subPage.Delete}
-                                  className="m-2"
-                                />
-                              </div>
-                            </div>
-                          ))}
+                    </div>
+                    <div className="flex flex-col">
+                      <h2 className="max-sm:text-xl font-medium">
+                        Data Access
+                      </h2>
+                      <div className="flex flex-wrap">
+                        <div className="flex flex-col m-2">
+                          <h3 className="max-sm:text-lg">{`subPage.label`}</h3>
+                          <div className="flex flex-wrap">
+                            <Checklist placeholder="Create" className="m-2" />
+                            <Checklist placeholder="Update" className="m-2" />
+                            <Checklist placeholder="Delete" className="m-2" />
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </AccordionBody>
-                </Accordion>
-              ))}
+                  </div>
+                </AccordionBody>
+              </Accordion>
             </AccordionGroup>
             <div className="flex justify-end w-full">
               <Button
