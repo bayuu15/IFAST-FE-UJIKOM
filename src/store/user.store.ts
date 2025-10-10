@@ -4,6 +4,7 @@ import {
   addHirarkyIntoUsers,
   addRoleIntoUsers,
   createUsers,
+  deleteUsers,
   getAllUsers,
   getDataUser,
   getOneUsers,
@@ -18,11 +19,12 @@ import {
   User,
   UserResponse,
 } from '@/restApi/utils/user';
-import { addUser } from '@/type/user';
+import { addUser, editUser } from '@/type/user';
 import Swal from 'sweetalert2';
 
 interface AuthState {
   user: User | null;
+  ID: string;
   isLoading: boolean;
   error: string | null;
   userList: ListUsersData | null;
@@ -30,7 +32,8 @@ interface AuthState {
   allUser: (payload: string) => Promise<void>;
   oneUser: (id: string) => Promise<void>;
   createUser: (data: addUser) => Promise<void>;
-  updateUser: (data: addUser, id: string) => Promise<void>;
+  updateUser: (value: editUser, id: string) => Promise<void>;
+  deleteUser: (id: string) => Promise<void>;
   addRoleUser: (id: string, data: RoleReq) => Promise<void>;
   addHirarkyUser: (id: string, data: HirarkyReq) => Promise<void>;
   removeRoleUser: (id: string, data: RoleReq) => Promise<void>;
@@ -38,6 +41,7 @@ interface AuthState {
 
 const userStore = create<AuthState>((set) => ({
   user: null,
+  ID: '',
   isLoading: false,
   error: null,
   userList: null,
@@ -64,7 +68,6 @@ const userStore = create<AuthState>((set) => ({
     set({ isLoading: true, error: null });
     try {
       const { data }: ListUsersResponse = await getAllUsers(payload);
-
       set({
         userList: data,
         isLoading: false,
@@ -105,10 +108,10 @@ const userStore = create<AuthState>((set) => ({
     }
   },
 
-  updateUser: async (data: addUser, id: string) => {
+  updateUser: async (value, id: string) => {
     set({ isLoading: true, error: null });
     try {
-      await updateUsers(data, id);
+      await updateUsers(value, id);
       set({
         isLoading: false,
       });
@@ -133,12 +136,26 @@ const userStore = create<AuthState>((set) => ({
     }
   },
 
+  deleteUser: async (id: string) => {
+    set({ isLoading: false, error: null });
+    try {
+      deleteUsers(id);
+      set({ isLoading: false });
+    } catch (error: any) {
+      set({
+        isLoading: false,
+        error: getErrorMessage(error, 'failed. Please try again'),
+      });
+    }
+  },
+
   oneUser: async (id: string) => {
     set({ isLoading: true, error: null });
     try {
       const { data }: UserResponse = await getOneUsers(id);
       set({
         user: data,
+        ID: id,
         isLoading: false,
       });
     } catch (error: any) {

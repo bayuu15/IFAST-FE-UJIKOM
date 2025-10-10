@@ -1,4 +1,4 @@
-import { addUser } from '@/type/user';
+import { addUser, editUser } from '@/type/user';
 import apiClient from './base.api';
 import {
   HirarkyReq,
@@ -39,12 +39,19 @@ export const createUsers = async (
 };
 
 export const updateUsers = async (
-  data: addUser,
+  data: editUser,
   id: string
 ): Promise<ListUsersResponse> => {
-  const response = await apiClient.post<ListUsersResponse>(
+  const response = await apiClient.put<ListUsersResponse>(
     `/api/v1/user/update/${id}`,
     data
+  );
+  return response.data;
+};
+
+export const deleteUsers = async (id: string): Promise<ListUsersResponse> => {
+  const response = await apiClient.delete<ListUsersResponse>(
+    `/api/v1/user/delete/${id}`
   );
   return response.data;
 };
