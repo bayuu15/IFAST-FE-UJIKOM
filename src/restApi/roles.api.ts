@@ -23,7 +23,9 @@ export interface RoleRes {
 }
 
 export const getRoles = async (payload?: string): Promise<rolesResponse> => {
-  const response = await apiClient.get<rolesResponse>(`/api/v1/roles/show-all?${payload}`);
+  const response = await apiClient.get<rolesResponse>(
+    `/api/v1/roles/show-all?${payload}`
+  );
   return response.data;
 };
 

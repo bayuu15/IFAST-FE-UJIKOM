@@ -14,7 +14,7 @@ import Roles from '@/pages/Roles';
 import Hirarky from '@/pages/Hirarky';
 import SubmissionDetail from '@/pages/submissions/SubmissionDetail';
 import Permission from '@/pages/Permission';
-
+import Division from '@/pages/Division';
 
 const Route: ReturnType<typeof createBrowserRouter> = createBrowserRouter([
   {
@@ -66,15 +66,17 @@ const Route: ReturnType<typeof createBrowserRouter> = createBrowserRouter([
         element: <Roles />,
       },
       {
-        path: listed.permissions,
+        path: listed.division,
+        element: <Division />,
+      },
+      {
+        path: listed.permission,
         element: <Permission />,
       },
       {
         path: listed.hirarky,
         element: <Hirarky />,
       },
-      
-     
     ],
   },
 ]);

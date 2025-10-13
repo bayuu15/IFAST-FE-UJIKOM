@@ -41,7 +41,7 @@ const Sidebar: React.FC<SidebarProps> = ({ logo }) => {
     //     )
     //   )
     // );
-    setData(sidebarList)
+    setData(sidebarList);
   }, []);
 
   return (
