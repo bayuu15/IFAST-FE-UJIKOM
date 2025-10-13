@@ -7,9 +7,11 @@ import Swal from 'sweetalert2';
 import { BsPerson } from 'react-icons/bs';
 import { useNavigate } from 'react-router-dom';
 import { listed } from '@/constant/listed';
+import submissionStore from '@/store/submissions.store';
 
 export default function RoleSelection() {
   const [selectedRole, setSelectedRole] = useState<string | null>(null);
+  const { setRole, setUserId } = submissionStore();
   const { user, dataUser, error } = userStore();
   const navigate = useNavigate();
 
@@ -25,11 +27,21 @@ export default function RoleSelection() {
 
   useEffect(() => {
     dataUser();
-  }, []);
+  }, [dataUser]);
 
   const handleNext = () => {
     localStorage.setItem('role', selectedRole ?? '');
-    navigate(listed.dashboard)
+    localStorage.setItem('userId', user?.id ?? '');
+    setRole(selectedRole ?? '');
+    setUserId(user?.id ?? '');
+    navigate(listed.dashboard);
+    console.log(
+      'id and role stored. These are your role and user:',
+      user?.id,
+      selectedRole,
+      dataUser?.name,
+      user?.email
+    );
   };
 
   return (
@@ -81,7 +93,6 @@ export default function RoleSelection() {
                           ? 'text-[#00B5D1] translate-x-1'
                           : 'text-gray-400'
                       }`}
-
                     />
                   </button>
                 );

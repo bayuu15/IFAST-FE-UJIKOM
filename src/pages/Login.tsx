@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import Swal from 'sweetalert2'
+import Swal from 'sweetalert2';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -11,8 +11,9 @@ import { useNavigate } from 'react-router-dom';
 import { listed } from '@/constant/listed';
 
 const Login = () => {
+  const session = localStorage.getItem('refresh');
   const [showPassword, setShowPassword] = useState(false);
-  const { login, error , user} = useAuthStore();
+  const { login, error, user } = useAuthStore();
   const navigate = useNavigate();
 
   const {
@@ -33,6 +34,12 @@ const Login = () => {
   });
 
   useEffect(() => {
+    if (session) {
+      navigate(listed.selectRole);
+    }
+  }, [session, navigate]);
+
+  useEffect(() => {
     if (error) {
       Swal.fire({
         icon: 'error',
@@ -49,8 +56,8 @@ const Login = () => {
   }, [user, navigate]);
 
   const onSubmit = async (formData: SignIn) => {
-   await login(formData);
-  
+    await login(formData);
+    localStorage.setItem('userId', user?.id || '');
   };
 
   return (
@@ -107,7 +114,7 @@ const Login = () => {
                 <label htmlFor="password">Password</label>
                 <div className="relative">
                   <Input
-                    type={!showPassword ? 'text' : 'password'}
+                    type={showPassword ? 'text' : 'password'}
                     placeholder="Password"
                     error={errors?.password}
                     {...register('password')}

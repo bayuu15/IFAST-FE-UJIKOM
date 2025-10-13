@@ -56,7 +56,7 @@ const userStore = create<AuthState>((set) => ({
         user: data,
         isLoading: false,
       });
-    } catch (error: any) {
+    } catch (error) {
       set({
         error: getErrorMessage(error, 'failed. Please try again.'),
         isLoading: false,
@@ -64,7 +64,7 @@ const userStore = create<AuthState>((set) => ({
     }
   },
 
-  allUser: async (payload: string) => {
+  allUser: async (payload?: string) => {
     set({ isLoading: true, error: null });
     try {
       const { data }: ListUsersResponse = await getAllUsers(payload);
@@ -72,7 +72,7 @@ const userStore = create<AuthState>((set) => ({
         userList: data,
         isLoading: false,
       });
-    } catch (error: any) {
+    } catch (error) {
       set({
         error: getErrorMessage(error, 'failed. Please try again.'),
         isLoading: false,
@@ -95,7 +95,7 @@ const userStore = create<AuthState>((set) => ({
         showConfirmButton: false,
         timer: 1500,
       });
-    } catch (error: any) {
+    } catch (error) {
       Swal.fire({
         icon: 'error',
         title: 'Oops...',
@@ -185,7 +185,7 @@ const userStore = create<AuthState>((set) => ({
         showConfirmButton: false,
         timer: 1500,
       });
-    } catch (error: any) {
+    } catch (error) {
       Swal.fire({
         icon: 'error',
         title: 'Oops...',
@@ -212,7 +212,7 @@ const userStore = create<AuthState>((set) => ({
         showConfirmButton: false,
         timer: 1500,
       });
-    } catch (error: any) {
+    } catch (error) {
       Swal.fire({
         icon: 'error',
         title: 'Oops...',
@@ -239,7 +239,7 @@ const userStore = create<AuthState>((set) => ({
         showConfirmButton: false,
         timer: 1500,
       });
-    } catch (error: any) {
+    } catch (error) {
       Swal.fire({
         icon: 'error',
         title: 'Oops...',

@@ -1,125 +1,218 @@
 import Input from '@/components/ui/InputField';
 import Pagination from '@/components/ui/Pagination';
-import Select from '@/components/ui/Select';
-import { Download, Plus } from 'lucide-react';
 
-const DebtList = () => {
-  const type = [
-    { label: 'F3', value: 'F3' },
-    { label: 'F4', value: 'F4' },
-    { label: 'F5', value: 'F5' },
-  ];
-  const handlePageChange = () => {
-    // setCurrentPage(page);
+import { Download } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import submissionStore from '../store/submissions.store';
+import { submissionType } from '@/restApi/utils/submission';
+import { formatDateTime } from '@/helpers/formatDate';
+import { formatRupiah } from '@/helpers/formatRupiah';
+import { BsPencil, BsTrash } from 'react-icons/bs';
+
+import { CiViewList } from 'react-icons/ci';
+import { useNavigate } from 'react-router-dom';
+import { listed } from '@/constant/listed';
+import dayjs from 'dayjs';
+import { deleteSubmissions } from '@/restApi/submission.api';
+import userStore from '@/store/user.store';
+
+const SubmissionsList = () => {
+  const { submissionList, getAllSubmission, role, userId } = submissionStore();
+  const { allUser, userList } = userStore();
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [search, setSearch] = useState<string>('');
+  const [startDate, setStartDate] = useState<string>(
+    dayjs().startOf('year').format('YYYY-MM-DD')
+  );
+  const [endDate, setEndDate] = useState<string>(
+    dayjs().endOf('year').format('YYYY-MM-DD')
+  );
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [triger, setTriger] = useState<boolean>(false);
+
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const payload: string = `limit=${itemsPerPage}&page=${currentPage}&search=activity:${search}&gte=createdAt:${startDate}&lte=createdAt:${endDate}`;
+    getAllSubmission(payload);
+  }, [
+    itemsPerPage,
+    currentPage,
+    search,
+    startDate,
+    endDate,
+    getAllSubmission,
+    role,
+    userId,
+  ]);
+
+  useEffect(() => {
+    allUser();
+  }, [allUser, triger]);
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
   };
-  const handleItemsPerPageChange = () => {
-    // setItemsPerPage(newItemsPerPage);
+
+  const handleItemsPerPageChange = (newItemsPerPage: number) => {
+    setItemsPerPage(newItemsPerPage);
   };
+
+  const handleDetail = (id: string) => {
+    navigate(`${listed.submissionDetail}?id=${id}`);
+  };
+
+  const handleDelete = async (id: string) => {
+    await deleteSubmissions(id);
+    setTriger(!triger);
+  };
+
   return (
     <>
       <div className="w-full p-3">
         <div className="w-full">
-          <p className="text-2xl font-bold">Debt List</p>
-          <p className="text-sm">View your Debt records</p>
+          <p className="text-2xl font-bold">Submission List</p>
+          <p className="text-sm">View and manage your Submission records</p>
         </div>
-        <div className="mt-3 flex justify-between bg-neutral p-3 rounded shadow">
+
+        {/* Filter */}
+        <div className="mt-3 flex justify-between bg-base-100 p-3 rounded shadow">
           <div className="flex gap-2">
             <fieldset className="fieldset">
-              <legend className="fieldset-legend">from</legend>
+              <legend className="fieldset-legend">From</legend>
               <Input
                 type="date"
-                placeholder="Email"
-                // error={errors?.email}
-                // {...register("email")}
+                value={startDate}
+                defaultValue={dayjs().subtract(1, 'month').format('YYYY-MM-DD')}
+                onChange={(e) =>
+                  setStartDate(dayjs(e.target.value).format('YYYY-MM-DD'))
+                }
               />
             </fieldset>
             <fieldset className="fieldset">
-              <legend className="fieldset-legend">to</legend>
+              <legend className="fieldset-legend">To</legend>
               <Input
                 type="date"
-                placeholder="Email"
-                // error={errors?.email}
-                // {...register("email")}
+                defaultValue={dayjs().format('YYYY-MM-DD')}
+                value={endDate}
+                onChange={(e) =>
+                  setEndDate(dayjs(e.target.value).format('YYYY-MM-DD'))
+                }
               />
             </fieldset>
-            <fieldset className="fieldset">
-              <legend className="fieldset-legend">type</legend>
-              <Select
-              data={type}
-              className="w-full"
-              placeholder="Type"
-              // error={errors?.ownershipStatus}
-              // {...register('ownershipStatus')}
-            />
-            </fieldset>
-           
           </div>
           <div className="flex gap-2 items-end">
             <fieldset className="fieldset">
-              <legend className="fieldset-legend">Cari</legend>
+              <legend className="fieldset-legend">Search</legend>
               <Input
                 type="text"
                 placeholder="Search"
-                // error={errors?.email}
-                // {...register("email")}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
               />
             </fieldset>
-            <button className='btn btn-secondary mb-1'><Plus/>Add</button>
-            <button className='btn btn-accent mb-1'><Download />Export</button>
-          
-           
+
+            <button className="btn btn-accent mb-1">
+              <Download />
+              Export
+            </button>
           </div>
         </div>
-        <div className="mt-3 flex flex-col bg-neutral p-3 rounded shadow">
+
+        {/* Table */}
+        <div className="mt-3 flex flex-col bg-base-100 p-3 rounded shadow">
           <div className="overflow-x-auto w-full">
-            <table className="table">
+            <table className="table table-auto table-zebra sm:table-fixed w-full">
               <thead>
                 <tr>
-                  <th>No</th>
+                  <th className="w-10">No</th>
                   <th>Number</th>
+                  <th>Aplicant</th>
                   <th>Date</th>
                   <th>Total Amount</th>
-                  <th>Status</th>
+                  <th>Last Status</th>
                   <th>Action</th>
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <th>1</th>
-                  <td>Cy Ganderton</td>
-                  <td>Quality Control Specialist</td>
-                  <td>Blue</td>
-                </tr>
-
-                <tr>
-                  <th>2</th>
-                  <td>Hart Hagerty</td>
-                  <td>Desktop Support Technician</td>
-                  <td>Purple</td>
-                </tr>
-                {/* row 3 */}
-                <tr>
-                  <th>3</th>
-                  <td>Brice Swyre</td>
-                  <td>Tax Accountant</td>
-                  <td>Red</td>
-                </tr>
+                {submissionList?.items
+                  .filter((item) => item.type.code === 'F5')
+                  .map((item: submissionType, i: number) => (
+                    <tr key={i}>
+                      <th>{i + 1}</th>
+                      <td>{item.number}</td>
+                      <td>
+                        {
+                          userList?.items.find(
+                            (user) => user.id === item.userId
+                          )?.fullName
+                        }
+                      </td>
+                      <td>{formatDateTime(item.date)}</td>
+                      <td>{formatRupiah(item.totalAmount)}</td>
+                      <td>
+                        <button
+                          disabled={role === 'ADMIN'}
+                          className={`btn p-2 btn-soft ${
+                            item.status.match(/APPROVED/i)
+                              ? 'btn-success'
+                              : item.status.match(/REJECTED/i)
+                                ? 'btn-error'
+                                : item.status.match(/PENDING/i)
+                                  ? 'btn-warning'
+                                  : 'btn-info'
+                          }`}
+                        >
+                          {item.status}
+                        </button>
+                      </td>
+                      <td>
+                        <div className="flex">
+                          <button
+                            className="btn btn-sm btn-ghost tooltip tooltip-info"
+                            data-tip="detail submission"
+                            onClick={() => handleDetail(item.id)}
+                          >
+                            <CiViewList />
+                          </button>
+                          <button
+                            className={`btn btn-sm btn-ghost tooltip tooltip-warning ${
+                              item.status !== 'DRAFT' ? 'btn-disabled' : ''
+                            }`}
+                            data-tip="edit"
+                          >
+                            <BsPencil />
+                          </button>
+                          <button
+                            className={`btn btn-sm btn-ghost tooltip tooltip-error ${
+                              item.status !== 'DRAFT' ? 'btn-disabled' : ''
+                            }`}
+                            onClick={() => handleDelete(item.id)}
+                            data-tip="delete"
+                          >
+                            <BsTrash />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
               </tbody>
             </table>
           </div>
+
           <div className="w-full mt-5 flex justify-end">
-              <Pagination
-                totalItems={30}
-                itemsPerPage={10}
-                currentPage={2}
-                onPageChange={handlePageChange}
-                onItemsPerPageChange={handleItemsPerPageChange}
-              />
-            </div>
+            <Pagination
+              totalItems={submissionList?.total_items ?? 0}
+              itemsPerPage={itemsPerPage}
+              currentPage={currentPage}
+              onPageChange={handlePageChange}
+              onItemsPerPageChange={handleItemsPerPageChange}
+            />
+          </div>
         </div>
       </div>
     </>
   );
 };
 
-export default DebtList;
+export default SubmissionsList;

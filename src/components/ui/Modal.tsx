@@ -27,7 +27,7 @@ const Modal: FC<Props> = ({ id, children, width, onClose = () => {} }) => {
   return (
     <div>
       <dialog id={id} onClose={onClose} className="modal modal-middle">
-        <div className={`modal-box bg-neutral ${width} `}>
+        <div className={`modal-box bg-base-100 ${width} `}>
           <div>{children}</div>
         </div>
         <form method="dialog" className="modal-backdrop">

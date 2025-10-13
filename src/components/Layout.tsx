@@ -35,43 +35,49 @@ const LayoutAdmin: FC = () => {
     }, 100);
   };
 
-
   return (
     <div
-    className="relative h-screen w-full overflow-x-hidden"
-    data-theme={theme}
-  >
-    {animating && (
-      <div className="fixed inset-0 pointer-events-none z-50">
-        <div
-          className="theme-transition absolute top-0 right-25"
-          style={{
-            width: '100px',
-            height: '100px',
-            backgroundColor: animationTheme === 'lofi' ? '#E0F7FA' : '#374151',
-          }}
-        />
-      </div>
-    )}
-  
-    <div className="flex h-full bg-base-200">
-      <div className="flex-shrink-0 h-full z-50">
-        <Sidebar logo={logo} />
-      </div>
-      <div className="flex flex-col w-full h-full">
-        <div className="flex">
-          <Navbar toggleTheme={toggleTheme} theme={theme} />
+      className="relative h-screen w-full overflow-x-auto"
+      data-theme={theme}
+    >
+      {animating && (
+        <div className="fixed inset-0 pointer-events-none z-50">
+          <div
+            className="theme-transition absolute top-0 right-25"
+            style={{
+              width: '100px',
+              height: '100px',
+              backgroundColor: animationTheme === 'lofi' ? 'white' : 'white',
+            }}
+          />
         </div>
-        <div className="flex-1 overflow-y-auto">
-          <Outlet />
-         <div className='w-full flex justify-center my-5'>
-          <a href="http://curaweda.com" target="_blank" rel="noopener noreferrer">  &copy; PT Curaweda Palagan Innotech @{new Date().getFullYear()}</a>
-         </div>
+      )}
+
+      <div className="flex w-full h-full bg-base-100">
+        <div className="flex-shrink-0 h-full z-50">
+          <Sidebar logo={logo} />
+        </div>
+        <div className="flex flex-col w-full h-full">
+          <div className="flex">
+            <Navbar toggleTheme={toggleTheme} theme={theme} />
+          </div>
+          <div className="w-full overflow-y-auto">
+            <Outlet />
+            <div className="w-full flex justify-center my-5">
+              <a
+                href="http://curaweda.com"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {' '}
+                &copy; PT Curaweda Palagan Innotech @{new Date().getFullYear()}
+              </a>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  
-    <style>{`
+
+      <style>{`
       .theme-transition {
         border-radius: 9999px;
         transform: scale(0);
@@ -83,8 +89,7 @@ const LayoutAdmin: FC = () => {
         }
       }
     `}</style>
-  </div>
-  
+    </div>
   );
 };
 

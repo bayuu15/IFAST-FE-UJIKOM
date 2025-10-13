@@ -11,6 +11,7 @@ import Accountability from '@/pages/Accountability';
 import History from '@/pages/history';
 import User from '@/pages/User';
 import Roles from '@/pages/Roles';
+import Bankaccount from '@/pages/Bankaccount';
 import Hirarky from '@/pages/Hirarky';
 import SubmissionDetail from '@/pages/submissions/SubmissionDetail';
 import Permission from '@/pages/Permission';
