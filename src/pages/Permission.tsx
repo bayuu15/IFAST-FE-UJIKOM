@@ -1,112 +1,246 @@
-import { NewPermission } from '@/components/CreatePermission';
-import { FilterIcon } from '@/components/ui/Icon';
-import { SearchIcon } from 'lucide-react';
+// Import React
+import { useEffect, useState } from 'react';
+
+// Import Store
+import rolesStore from '../store/roles.store';
+import { PermissionStore } from '@/store/permission.store';
+import rolePermissionStore from '@/store/rolePermission.store';
+
+// Import Api
+import { Role, RolePermission } from '@/restApi/utils/user';
+
+// Import Components
+import { Button } from '@/components/ui/button';
+import Input from '@/components/ui/InputField';
+import Select from '@/components/ui/Select';
+import { Table, TableBody, TableHeader } from '@/components/ui/table';
+import Modal, { closeModal, openModal } from '@/components/ui/Modal';
+import Pagination from '@/components/ui/Pagination';
+import { Checklist } from '@/components/ui/checklist';
+import {
+  Accordion,
+  AccordionBody,
+  AccordionGroup,
+  AccordionHeader,
+} from '@/components/ui/accordion';
+
+// Import Icons
+import { LuFilter } from 'react-icons/lu';
+import { RiDeleteBin6Fill } from 'react-icons/ri';
+import { FaSearchPlus } from 'react-icons/fa';
+import { FaPen } from 'react-icons/fa';
+import { RiCloseLargeFill } from 'react-icons/ri';
+import { IoMdSearch } from 'react-icons/io';
+import { Plus } from 'lucide-react';
 
 const Permission = () => {
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [search, setSearch] = useState<string>('');
+  const [filter, setFilter] = useState<string>('');
+  const { permissionList, getAllPermission } = PermissionStore();
+  const { getAllRoles, roles } = rolesStore();
+  const { getAllRolePermission, rolePermission, deleteRolePermission } =
+    rolePermissionStore();
+  const handleNewPermission = async () => {
+    openModal('new-permission');
+  };
+  const type =
+    roles?.items.map((role) => ({
+      label: role.code,
+      value: role.code,
+    })) ?? [];
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+  };
+  const handleItemsPerPageChange = (newItemsPerPage: number) => {
+    setItemsPerPage(newItemsPerPage);
+  };
+
+  useEffect(() => {
+    const payload: string = `limit=${itemsPerPage}&page=${currentPage}&search=name:${filter}${search}`;
+    getAllRolePermission(payload);
+    getAllPermission(payload);
+    getAllRoles();
+  }, [itemsPerPage, currentPage, search, filter]);
+
   return (
-    <div className=" flex flex-col justify-around p-3 gap-2.5">
+    <div className="flex flex-col w-full gap-3 p-3">
+      <div className="flex flex-col w-full h-full">
+        <h1 className="text-2xl font-bold">Permissions</h1>
+        <p className="text-sm">View and manage your Permissions</p>
+      </div>
+
+      <div className="flex flex-row w-full h-full justify-between max-sm:flex-wrap-reverse gap-3">
+        <div className="select rounded-md bg-[#08ABCA] w-50 h-13.5 flex">
+          <LuFilter className="h-12 mr-1 text-white text-2xl" />
+          <Select
+            data={type}
+            onChange={(e) => setFilter(e.target.value)}
+            placeholder="All Roles"
+            className="text-white p-5"
+          />
+        </div>
+        <div className="flex flex-row w-fit h-full gap-3">
+          <div className="input h-13.5 xl:w-101">
+            <IoMdSearch className="text-2xl" />
+            <Input
+              type="search"
+              className="py-5 focus:outline-none"
+              placeholder="Search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <Button
+            variant={'default'}
+            onClick={handleNewPermission}
+            className="btn bg-[#08ABCA] hover:bg-[#08ABCA] max-sm:w-13.5 xl:w-43 h-13.5"
+          >
+            <Plus />
+            <p className="mt-0.5 max-sm:hidden">New Permissions</p>
+          </Button>
+        </div>
+      </div>
+
+      <div className="flex flex-col w-full h-full bg-neutral shadow">
+        <Table className="table w-full">
+          <TableHeader>
+            <th className="border-r-2 border-gray-200">No</th>
+            <th className="border-r-2 border-gray-200">Roles</th>
+            <th className="border-r-2 border-gray-200">Permissions</th>
+            <th>
+              <p className="max-sm:hidden">Actions</p>
+            </th>
+          </TableHeader>
+          {rolePermission?.items === null ? (
+            <>
+              <p>None</p>
+            </>
+          ) : (
+            <>
+              {rolePermission?.items.map(
+                (role: RolePermission, index: number) => (
+                  <TableBody className="max-sm:border-b-2 max-sm:border-base-300/50">
+                    <th className="w-[1px] text-center">{index + 1}</th>
+                    <th>{role.name}</th>
+                    <th>
+                      <div className="flex flex-wrap gap-1">
+                        {role.permission.map((a) => (
+                          <p className="bg-blue-500 p-1 rounded text-white">
+                            {a.permissions.name}
+                          </p>
+                        ))}
+                      </div>
+                    </th>
+                    <th className="w-15 max-sm:w-50">
+                      <div className="flex max-sm:flex-col w-fit m-3 gap-6 text-xl">
+                        <RiDeleteBin6Fill
+                          className="text-[#D22424] w-fit"
+                          onClick={() => deleteRolePermission(role.id)}
+                        />
+                        <FaSearchPlus className="text-[#0F718F] w-fit" />
+                        <FaPen className="text-[#0F718F] w-fit" />
+                      </div>
+                    </th>
+                  </TableBody>
+                )
+              )}
+            </>
+          )}
+        </Table>
+        <div className="flex justify-end m-5">
+          <Pagination
+            totalItems={roles?.total_items ?? 0}
+            itemsPerPage={itemsPerPage}
+            currentPage={currentPage}
+            onPageChange={handlePageChange}
+            onItemsPerPageChange={handleItemsPerPageChange}
+          />
+        </div>
+      </div>
+
       <div>
-        <h1 className="text-2xl font-bold text-cyan-900">Permissions</h1>
-        <p className="text-sm font-normal">View and manage your Permissions</p>
-      </div>
-
-      <div className="flex justify-between">
-        <div className="flex gap-2">
-          <details className="dropdown w-113 h-14">
-            <summary className="btn m-1 bg-[#08ABCA] text-white p-6 rounded-lg">
-              <FilterIcon />
-              <p>All Roles</p>
-            </summary>
-            <ul className="menu dropdown-content bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
-              <li>
-                <a>Item 1</a>
-              </li>
-              <li>
-                <a>Item 2</a>
-              </li>
-            </ul>
-          </details>
-        </div>
-
-        <div className="flex gap-[10px]">
-          <label className="input w-113 h-14">
-            <SearchIcon />
-            <input type="search" required placeholder="Search" />
-          </label>
-          <NewPermission />
-        </div>
-      </div>
-
-      <div className="bg-white shadow-lg rounded-xl">
-        <table className="w-full text-center">
-          <thead className="h-[52px]">
-            <th>No</th>
-            <th>Roles</th>
-            <th>Permissions</th>
-            <th>Actions</th>
-          </thead>
-          <tbody className="h-[123px] w-full">
-            <th>1</th>
-            <td>FE DEV</td>
-            <td>
-              <a className="bg-blue-200 p-1 rounded mx-1">Permission 1</a>
-              <a className="bg-blue-200 p-1 rounded mx-1">Permission 2</a>
-              <a className="bg-blue-200 p-1 rounded mx-1">Permission 3</a>
-            </td>
-            <td>
-              <button className="btn btn-square rounded bg-transparent mx-1">
-                <svg
-                  width="24"
-                  height="25"
-                  viewBox="0 0 24 25"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M7 21.5C6.45 21.5 5.97917 21.3042 5.5875 20.9125C5.19583 20.5208 5 20.05 5 19.5V6.5H4V4.5H9V3.5H15V4.5H20V6.5H19V19.5C19 20.05 18.8042 20.5208 18.4125 20.9125C18.0208 21.3042 17.55 21.5 17 21.5H7ZM9 17.5H11V8.5H9V17.5ZM13 17.5H15V8.5H13V17.5Z"
-                    fill="#D22424"
-                  />
-                </svg>
-              </button>
-
-              <button className="btn btn-square rounded bg-transparent mx-1">
-                <svg
-                  width="20"
-                  height="21"
-                  viewBox="0 0 20 21"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M5 8.5H8M8 8.5H11M8 8.5V5.5M8 8.5V11.5M13 13.5L19 19.5M8 15.5C4.13401 15.5 1 12.366 1 8.5C1 4.63401 4.13401 1.5 8 1.5C11.866 1.5 15 4.63401 15 8.5C15 12.366 11.866 15.5 8 15.5Z"
-                    stroke="#0F718F"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-              </button>
-
-              <button className="btn btn-square rounded bg-transparent mx-1">
-                <svg
-                  width="18"
-                  height="19"
-                  viewBox="0 0 18 19"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M1 13.5001V17.5001L5 17.5001L15.8686 6.63146L15.8695 6.63061C16.265 6.23516 16.4628 6.03736 16.5369 5.8092C16.6021 5.60835 16.6022 5.39201 16.5369 5.19117C16.4627 4.96284 16.2646 4.76474 15.8686 4.36872L14.1288 2.62892C13.7345 2.2346 13.5369 2.03704 13.3091 1.96301C13.1082 1.89775 12.8919 1.89775 12.691 1.96301C12.463 2.03709 12.2652 2.23488 11.8704 2.62976L11.8686 2.63146L1 13.5001Z"
-                    stroke="#0F718F"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-              </button>
-            </td>
-          </tbody>
-        </table>
+        <Modal id="new-permission">
+          <div className="w-full h-full flex flex-col gap-2.5">
+            <div className="flex justify-end">
+              <RiCloseLargeFill onClick={() => closeModal('new-permission')} />
+            </div>
+            <div className="flex items-center justify-between">
+              <div className="select rounded-md bg-[#08ABCA] w-40 max-sm:w-36 h-13 flex px-3">
+                <LuFilter className="h-13 mr-1 text-white text-2xl" />
+                <Select
+                  data={type}
+                  placeholder="All Roles"
+                  className="p-5 text-white"
+                />
+              </div>
+              <div className="flex gap-2.5">
+                <p className="w-20">Check All</p>
+                <input
+                  type="checkbox"
+                  className="toggle toggle-accent"
+                  // checked={}
+                />
+              </div>
+            </div>
+            <AccordionGroup>
+              <Accordion>
+                <AccordionHeader>
+                  <div className="flex flex-row gap-2.5 items-center">
+                    <h1 className="max-sm:text-2xl">Permission Label</h1>
+                    <input
+                      type="checkbox"
+                      className="toggle toggle-accent z-2"
+                    />
+                    <p className="font-normal max-sm:hidden">Check All</p>
+                  </div>
+                </AccordionHeader>
+                <AccordionBody>
+                  <div className="flex flex-col gap-5">
+                    <div className="flex flex-col">
+                      <h2 className="max-sm:text-xl font-medium">
+                        Sub-Page Access
+                      </h2>
+                      <div className="flex flex-wrap ">
+                        <>
+                          <Checklist
+                            placeholder={`subPage.label`}
+                            className="m-2"
+                          />
+                        </>
+                      </div>
+                    </div>
+                    <div className="flex flex-col">
+                      <h2 className="max-sm:text-xl font-medium">
+                        Data Access
+                      </h2>
+                      <div className="flex flex-wrap">
+                        <div className="flex flex-col m-2">
+                          <h3 className="max-sm:text-lg">{`subPage.label`}</h3>
+                          <div className="flex flex-wrap">
+                            <Checklist placeholder="Create" className="m-2" />
+                            <Checklist placeholder="Update" className="m-2" />
+                            <Checklist placeholder="Delete" className="m-2" />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </AccordionBody>
+              </Accordion>
+            </AccordionGroup>
+            <div className="flex justify-end w-full">
+              <Button
+                variant={'default'}
+                className="btn bg-[#08ABCA] hover:bg-[#08ABCA] w-34.5 h-11"
+              >
+                Submit
+              </Button>
+            </div>
+          </div>
+        </Modal>
       </div>
     </div>
   );

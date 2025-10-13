@@ -41,7 +41,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         <label
           className={twMerge(
             icon
-              ? 'border border-gray-500 h-[48px] rounded-lg px-3 flex items-center gap-2 focus-within:border-primary fill-[#b3b3b3] focus-within:fill-primary'
+              ? 'border h-[48px] rounded-lg px-3 flex items-center gap-2 focus-within:border-primary fill-[#b3b3b3] focus-within:fill-primary'
               : 'form-control w-full',
             className
           )}
