@@ -5,7 +5,6 @@ import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 const apiClient: AxiosInstance = axios.create({
   baseURL: import.meta.env.VITE_REACT_API_URL,
   timeout: 10000,
-
 });
 
 apiClient.interceptors.request.use(
@@ -31,10 +30,10 @@ apiClient.interceptors.response.use(
         const newToken = await useAuthStore.getState().refreshToken();
         if (newToken) {
           originalRequest.headers.Authorization = `Bearer ${newToken}`;
-          return apiClient(originalRequest); 
+          return apiClient(originalRequest);
         }
       } catch (refreshError) {
-        console.error('Refresh token failed, logging out...');
+        console.error(refreshError, 'Refresh token failed, logging out...');
         useAuthStore.getState().logout();
         window.location.href = listed.signin;
       }

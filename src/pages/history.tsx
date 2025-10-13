@@ -45,14 +45,13 @@ const History = () => {
             <fieldset className="fieldset">
               <legend className="fieldset-legend">type</legend>
               <Select
-              data={type}
-              className="w-full"
-              placeholder="Type"
-              // error={errors?.ownershipStatus}
-              // {...register('ownershipStatus')}
-            />
+                data={type}
+                className="w-full"
+                placeholder="Type"
+                // error={errors?.ownershipStatus}
+                // {...register('ownershipStatus')}
+              />
             </fieldset>
-           
           </div>
           <div className="flex gap-2 items-end">
             <fieldset className="fieldset">
@@ -64,10 +63,14 @@ const History = () => {
                 // {...register("email")}
               />
             </fieldset>
-            <button className='btn btn-secondary mb-1'><Plus/>Add</button>
-            <button className='btn btn-accent mb-1'><Download />Export</button>
-          
-           
+            <button className="btn btn-secondary mb-1">
+              <Plus />
+              Add
+            </button>
+            <button className="btn btn-accent mb-1">
+              <Download />
+              Export
+            </button>
           </div>
         </div>
         <div className="mt-3 flex flex-col bg-neutral p-3 rounded shadow">
@@ -108,14 +111,14 @@ const History = () => {
             </table>
           </div>
           <div className="w-full mt-5 flex justify-end">
-              <Pagination
-                totalItems={30}
-                itemsPerPage={10}
-                currentPage={2}
-                onPageChange={handlePageChange}
-                onItemsPerPageChange={handleItemsPerPageChange}
-              />
-            </div>
+            <Pagination
+              totalItems={30}
+              itemsPerPage={10}
+              currentPage={2}
+              onPageChange={handlePageChange}
+              onItemsPerPageChange={handleItemsPerPageChange}
+            />
+          </div>
         </div>
       </div>
     </>

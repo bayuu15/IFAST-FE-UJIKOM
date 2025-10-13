@@ -1,17 +1,22 @@
 import { addUser } from '@/type/user';
 import apiClient from './base.api';
-import { HirarkyReq, ListUsersResponse, RoleReq, UserResponse } from './utils/user';
+import {
+  HirarkyReq,
+  ListUsersResponse,
+  RoleReq,
+  UserResponse,
+} from './utils/user';
 
 export const getDataUser = async (): Promise<UserResponse> => {
-  const response = await apiClient.get<UserResponse>('/api/v1/user/show-me');
+  const response = await apiClient.get<UserResponse>('/api/v1/user/show-me', {headers: {'ngrok-skip-browser-warning' : 'true'}});
   return response.data;
 };
 
 export const getAllUsers = async (
-  payload: string
+  payload?: string
 ): Promise<ListUsersResponse> => {
   const response = await apiClient.get<ListUsersResponse>(
-    `/api/v1/user/show-all?${payload}`
+    `api/v1/user/show-all?${payload}`
   );
   return response.data;
 };
@@ -43,7 +48,7 @@ export const removeRoleUsers = async (
 ): Promise<ListUsersResponse> => {
   const response = await apiClient.delete<ListUsersResponse>(
     `/api/v1/user/remove-roles/${id}`,
-    {data}
+    { data }
   );
   return response.data;
 };

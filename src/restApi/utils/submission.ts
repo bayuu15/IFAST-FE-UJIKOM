@@ -14,23 +14,27 @@ export interface submissionType {
   type: typeSubmissionType;
   project: typeSubmissionType;
   totalAmount: number;
-  submissionDetail: detailSubmission[]
+  submissionDetail: detailSubmission[];
+}
+export interface groupedSubmissionType {
+  day: string;
+  items: submissionType[];
 }
 
 export interface detailSubmission {
-    id: string,
-    submissionId: string
-    name: string,
-    qty : number
-    category: category
-    amount: number
-    evidence: string
+  id: string;
+  submissionId: string;
+  name: string;
+  qty: number;
+  categoryId: string;
+  amount: number;
+  evidence: File;
 }
 
 export interface category {
-    id: string
-    name: string,
-    code: string
+  id: string;
+  name: string;
+  code: string;
 }
 
 export interface approvalType {
@@ -60,11 +64,18 @@ export interface submissionList {
   items: submissionType[];
 }
 
+export interface submissionResponseOneData {
+  status: boolean;
+  message: string;
+  data: submissionType;
+}
+
 export interface submissionResponse {
   status: boolean;
   message: string;
   data: submissionList;
 }
+
 export interface getOneSubmissionResponse {
   status: boolean;
   message: string;
@@ -79,11 +90,11 @@ export interface createSubmission {
   typeId: string;
   status: string;
 }
-
-export interface submissionDetail {
-  submissionId?: string |  undefined;
+export interface addSubmissionDetail {
+  submissionId?: string;
   name: string;
   qty: number;
   categoryId: string;
   amount: number;
+  evidence: File;
 }

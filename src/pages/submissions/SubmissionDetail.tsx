@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import submissionStore from '../../store/submissions.store';
 import categorySubmissionStore from '../../store/categorySubmission.store';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { formatDateTime } from '@/helpers/formatDate';
 import { formatRupiah } from '@/helpers/formatRupiah';
 import { BsPencil, BsTrash } from 'react-icons/bs';
@@ -10,12 +10,15 @@ import Input from '@/components/ui/InputField';
 import FileUploader from '@/components/ui/FileUpload';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { addSubmissionDetail } from '@/type/submissionDetail';
 import { addSubmissionDetailShcema } from '@/schema/submissionDetail';
 import submissionDetailStore from '../../store/submissionsDetail.store';
 import Select from '@/components/ui/Select';
-import { detailSubmission } from '@/restApi/utils/submission';
+import { detailSubmission, submissionType } from '@/restApi/utils/submission';
 import Swal from 'sweetalert2';
+import { addSubmissionDetail } from '@/restApi/utils/submission';
+import { submitSubmissions } from '@/restApi/submission.api';
+import { IoIosArrowBack } from 'react-icons/io';
+import { listed } from '@/constant/listed';
 
 interface type {
   label: string;
@@ -23,18 +26,24 @@ interface type {
 }
 
 const SubmissionDetail = () => {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { submissionData, getOneSubmission , updateSubmission} = submissionStore();
+  const { submissionData, getOneSubmission } = submissionStore();
   const { category, getAllCategorySubmission } = categorySubmissionStore();
   const { createSubmissionDetail } = submissionDetailStore();
   const id = searchParams.get('id');
 
   const [categoryData, setCategoryData] = useState<type[]>([]);
+  const [data, setData] = useState<submissionType | null>(null);
   const [triger, setTriger] = useState<boolean>(false);
 
   useEffect(() => {
     getOneSubmission(id ?? '');
   }, [id, triger]);
+
+  useEffect(() => {
+    setData(submissionData);
+  }, [submissionData]);
 
   useEffect(() => {
     if (category) {
@@ -80,28 +89,36 @@ const SubmissionDetail = () => {
   };
 
   const handleSubmitSubmission = async () => {
-    const data = {
-      status: "SUBMITED"
+    if (submissionData) {
+      const data = {
+        ...submissionData,
+        status: 'PENDING',
+      };
+      await submitSubmissions(id ?? '', data);
+      navigate(listed.dashboard);
+      setTriger(!triger);
     }
-    await updateSubmission(id ?? '', data);
-    setTriger(!triger)
   };
 
   const trigersubmission = () => {
     Swal.fire({
-      title: "Are you sure?",
+      title: 'Are you sure?',
       text: "You won't be able to revert this!",
-      icon: "warning",
+      icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Yes"
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes',
     }).then((result) => {
       if (result.isConfirmed) {
-        handleSubmitSubmission()
+        handleSubmitSubmission();
       }
     });
-  }
+  };
+
+  const handleBack = () => {
+    navigate('/submission-list', { replace: true });
+  };
 
   return (
     <div className="w-full p-3">
@@ -110,6 +127,14 @@ const SubmissionDetail = () => {
           Detail Submission number {submissionData?.number}
         </p>
         <p className="text-sm">View and Manage Details Submission</p>
+      </div>
+      <div className="w-full m-2">
+        <button
+          className="bg-cyan-500 flex items-center pl-3 pr-3 pt-1 pb-1 gap-2 text-white rounded-sm cursor-pointer"
+          onClick={() => handleBack()}
+        >
+          <IoIosArrowBack /> Back
+        </button>
       </div>
       <div className="mt-3 flex flex-col sm:flex-row justify-start bg-neutral p-3 rounded shadow">
         <div className="w-full sm:w-1/2">
@@ -124,7 +149,7 @@ const SubmissionDetail = () => {
                 <tr>
                   <th>Date</th>
                   <td>:</td>
-                  <td>{formatDateTime(submissionData?.date)}</td>
+                  <td>{formatDateTime(submissionData?.date || '')}</td>
                 </tr>
                 <tr>
                   <th>Project Code</th>
@@ -156,15 +181,19 @@ const SubmissionDetail = () => {
         <div className="w-full sm:w-1/2 flex flex-col sm:mt-0 mt-5">
           <div className="w-full flex justify-end gap-2">
             <div className="flex gap-2">
-             
-              <button className={`btn btn-accent btn-sm ${submissionData?.status === "DRAFT" ? "" : "btn-disabled"}`} onClick={trigersubmission}>Submit</button>
+              <button
+                className={`btn btn-accent btn-sm ${submissionData?.status === 'DRAFT' ? '' : 'btn-disabled'}`}
+                onClick={trigersubmission}
+              >
+                Submit
+              </button>
             </div>
           </div>
           <div className="w-full flex flex-col mt-4 overflow-x-auto overflow-y-hidden">
             <span className="badge badge-info">{submissionData?.status}</span>
             <fieldset className="fieldset">
               <legend className="fieldset-legend">Total Submission</legend>
-              <span className="text-5xl font-bold text-info">
+              <span className="text-2xl sm:text-5xl font-bold text-info">
                 {formatRupiah(submissionData?.totalAmount ?? 0)}
               </span>
             </fieldset>
@@ -174,7 +203,10 @@ const SubmissionDetail = () => {
 
       <div className="mt-3 flex flex-col justify-start bg-neutral p-3 rounded shadow">
         <div className="w-full justify-end flex">
-          <button className={`btn btn-accent btn-sm ${submissionData?.status === "DRAFT" ? "" : "btn-disabled"}`} onClick={handleAdd}>
+          <button
+            className={`btn btn-accent btn-sm ${submissionData?.status === 'DRAFT' ? '' : 'btn-disabled'}`}
+            onClick={handleAdd}
+          >
             Add
           </button>
         </div>
@@ -192,13 +224,13 @@ const SubmissionDetail = () => {
               </tr>
             </thead>
             <tbody>
-              {submissionData?.submissionDetail.map(
+              {data?.submissionDetail.map(
                 (item: detailSubmission, i: number) => (
                   <tr key={i}>
                     <td>{i + 1}</td>
                     <td>{item.name}</td>
                     <td>{item.qty}</td>
-                    <td>{item.category.name}</td>
+                    <td>{item.name}</td>
                     <td>{formatRupiah(item.amount)}</td>
                     <td>
                       <img
